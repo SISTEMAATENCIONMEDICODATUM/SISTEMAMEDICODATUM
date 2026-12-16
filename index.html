@@ -1021,7 +1021,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.18</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.19</p>
   </div></div>
 </div>
 <style>
@@ -1102,6 +1102,7 @@ body.r-enf #waits [data-go]{display:none}body.r-med #waits [data-del]{display:no
 .w.tt{border-left:5px solid #0b3d91}.w.tt.pos{border-left-color:#c8163c;background:#fff6f7}.ttB{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px}.ttB.pos{background:#fde9ec;color:#a3102b}.ttB.s{background:#e3ecfb;color:#0b3d91}
 .inicc{display:flex;align-items:center;gap:10px;border:1.5px solid var(--pri);border-radius:12px;padding:8px 12px;background:#fff;margin:0 0 12px}.inicc b{font-size:15px}.inicc .hint{margin:0;font-size:13px}.inicc .btn{margin-left:auto;flex:none}
 .alnoapto{background:#fde9ec;border:1.5px solid #f0a8b5;color:#8a1026;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}
+#verAviso{position:fixed;left:10px;right:10px;margin:0 auto;width:auto;max-width:520px;top:10px;z-index:9000;background:#fff;border:2px solid #0b6b62;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:15px;}#verAviso span{flex:1}#verAviso .btn{min-height:38px;flex:none}
 .side nav a .ni:empty{display:none}.side nav a .ni{display:none}
 .tcdr{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0;flex-wrap:wrap}.tcdr>span{font-weight:600}.tcseg{display:flex;gap:4px;flex-wrap:wrap}.tcseg label{margin:0;font-weight:400}.tcseg input{position:absolute;opacity:0;width:1px;height:1px}.tcseg span{display:inline-block;border:1.5px solid var(--line);border-radius:16px;padding:4px 10px;font-size:13px;cursor:pointer}.tcseg input:checked+span{background:var(--pri);color:#fff;border-color:var(--pri)}.tcseg input[value=Positivo]:checked+span{background:#c8163c;border-color:#c8163c}
 .actur{display:grid;grid-template-columns:1.2fr 1fr auto 1fr;gap:6px;align-items:center;margin-bottom:6px}
@@ -1275,6 +1276,22 @@ function renderGTabs(v){const g=grupoDe(v),el=$('gTabs');const tb=g?g[1].filter(
 $('gTabs').addEventListener('click',e=>{const b=e.target.closest('[data-gact=pint]');if(!b)return;if(location.hash!=='#stock'){location.hash='stock';setTimeout(()=>{const x=$('bStPI');if(x)x.click()},400)}else{const x=$('bStPI');if(x)x.click()}});
 function esTactil(){try{return (matchMedia('(pointer:coarse)').matches||window.innerWidth<820)}catch(e){return window.innerWidth<820}}
 let ALCDESDE='';
+/* 4.19: tocar el menú con una ventana abierta la cierra (si es el testeo con datos, pregunta antes) */
+$('nav').addEventListener('click',e=>{if(!e.target.closest('a'))return;const abiertas=[...document.querySelectorAll('.ov:not(.hide)')].filter(o=>o.id!=='ovLogin');if(!abiertas.length)return;
+  if(abiertas.some(o=>o.id==='ovTC')&&($('tcAlc').value||$('tcObs').value||$('tcDr').querySelector('input:checked'))&&!confirm('Hay un testeo sin finalizar. ¿Cerrar la ventana sin guardar?')){e.preventDefault();return}
+  abiertas.forEach(o=>{if(o.id==='ovScan'){try{scanParar()}catch(x){}}if(o.id==='ovPdfV'){try{cerrarPv()}catch(x){}}o.classList.add('hide')})},true);
+/* teclado abierto en el celular: el menú se oculta y vuelve al cerrarlo */
+const esCampo=t=>t&&(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|file|range|color)$/i.test(t.type)));
+function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&esCampo(document.activeElement)&&(window.innerHeight-vv.height)>150);document.body.classList.toggle('teclado',k)}
+try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
+document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
+/* 4.19: aviso de versión nueva */
+const VER_CLI='4.19';
+const vMayor=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
+function avisoVersion(v){if(!v||v===VER_CLI||document.getElementById('verAviso'))return;const d=document.createElement('div');d.id='verAviso';
+  d.innerHTML=`<span>Hay una versión nueva del sistema (${esc(v)}).</span><button type="button" class="btn p">Actualizar</button>`;
+  d.querySelector('button').onclick=()=>{const u=location.pathname+'?v='+Date.now()+location.hash;try{location.replace(u)}catch(x){location.reload()}};document.body.appendChild(d)}
+
 try{const mo=new MutationObserver(()=>navBadges());['bdEspera','bdAlc'].forEach(k=>mo.observe($(k),{childList:true,characterData:true,subtree:true,attributes:true}))}catch(e){}
 const ROLV=()=>!ME?VIEWS:ME.rol==='enf'?['inicio','espera','atencion','alcohol','insumos','total','pedido','stock']:ME.rol==='med'?['inicio','espera','atencion','consulta','total','alcohol','estad','pacientes','stock']:['inicio','registros','total','alcohol','estad','pacientes','stock','config'];
 const matTxt=m=>m?(/^\d/.test(m)?'MP '+m:m):'';
@@ -1306,7 +1323,7 @@ function avisarAlertas(){if(!ME||ME.rol!=='med')return;const L=[...S.at.values()
   $('svToast').classList.remove('hide');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
 const cerrarAviso=()=>{alShown.forEach(id=>alVistas.add(id));alShown=[];$('svToast').classList.add('hide')};
 async function sync(force){if(!TK||syncing)return;syncing=true;try{if(COLA.length)await colaEnviar();if(!navigator.onLine){setSt('Sin conexión');return}const act=lastAct>lastSync;lastSync=Date.now();const full=force||!TAT||!S.at.size&&!S.pac.size;const r=await gs('cambios',TK,force?0:REV,force||act,REVALC,full?0:TAT);
-  if(r&&r.soloAlc){REVALC=r.revAlc;alcSesion(r);if(!$('v-inicio').classList.contains('hide'))renderInicio();setSt('En línea · Google');return}
+  if(r&&r.version&&vMayor(r.version,VER_CLI))avisoVersion(r.version);if(r&&r.soloAlc){REVALC=r.revAlc;alcSesion(r);if(!$('v-inicio').classList.contains('hide'))renderInicio();setSt('En línea · Google');return}
   if(r){REV=r.rev;if(r.revAlc!=null)REVALC=r.revAlc;if(r.t)TAT=r.t;applyListas(r.listas);
   if(r.parcial){const ia=new Set(r.parcial.atIds),ip=new Set(r.parcial.pacIds);for(const k of [...S.at.keys()])if(!ia.has(k))S.at.delete(k);for(const k of [...S.pac.keys()])if(!ip.has(k))S.pac.delete(k);(r.at||[]).forEach(x=>S.at.set(x.id,x));(r.pac||[]).forEach(x=>S.pac.set(x.id,x))}
   else{S.at=new Map((r.at||[]).map(x=>[x.id,x]));S.pac=new Map((r.pac||[]).map(x=>[x.id,x]))}
@@ -1320,7 +1337,7 @@ function showLogin(m){ocultarCarga();alVistas=new Set();REVALC=0;TAT=0;CRED={v:-
 document.querySelectorAll('.rolb').forEach(b=>b.onclick=()=>{LROL=b.dataset.rol;$('lgTit').textContent='Ingreso '+ROLN[LROL].toLowerCase();lgStep(2);setTimeout(()=>$('lgUsr').focus(),30)});
 $('lgBack').onclick=()=>lgStep(1);
 function setMe(){const n=$('meNom'),r=$('meRol');if(!n)return;if(!ME){n.textContent='—';r.textContent='';COLA=[];colaUI();return}colaLeer();colaAplicar();colaUI();setTimeout(colaEnviar,1500);n.textContent=ME.nom;r.textContent=({adm:'Administrador',med:'Médico',enf:'Enfermero'})[ME.rol]+(ME.mat?' · '+(/^M\.?P\b/i.test(ME.mat)?ME.mat:'MP '+ME.mat):'')}
-function datosSes(r){if(r.version)$('lgVer').textContent='Versión 4.18 · servidor '+r.version+(r.version!=='4.18'?' — falta actualizar Codigo.gs':'');ME={id:r.user.id,nom:r.user.nom,mat:r.user.mat,rol:r.user.rol,firma:r.user.firma||r.user.nom,unidad:''};if(r.firmas)FIRMAS=r.firmas;if(r.plantillas)PLANT=r.plantillas;if(r.logosV!=null)syncLogos(r.logosV);if(r.patgr){PATGR=r.patgr;if(!PATED&&!$('v-config').classList.contains('hide'))renderPatCfg()}if(r.padV!=null)setTimeout(()=>padSync(r.padV,true),0);alcSesion(r);setTimeout(setMe,0);me.owner=ME.rol==='adm';if(r.lugares)LUG=r.lugares;applyListas(r.listas);
+function datosSes(r){if(r.version){$('lgVer').textContent='Versión '+VER_CLI+' · servidor '+r.version+(r.version!==VER_CLI?' — falta actualizar '+(vMayor(r.version,VER_CLI)?'la pantalla':'Codigo.gs'):'');if(vMayor(r.version,VER_CLI))avisoVersion(r.version)}ME={id:r.user.id,nom:r.user.nom,mat:r.user.mat,rol:r.user.rol,firma:r.user.firma||r.user.nom,unidad:''};if(r.firmas)FIRMAS=r.firmas;if(r.plantillas)PLANT=r.plantillas;if(r.logosV!=null)syncLogos(r.logosV);if(r.patgr){PATGR=r.patgr;if(!PATED&&!$('v-config').classList.contains('hide'))renderPatCfg()}if(r.padV!=null)setTimeout(()=>padSync(r.padV,true),0);alcSesion(r);setTimeout(setMe,0);me.owner=ME.rol==='adm';if(r.lugares)LUG=r.lugares;applyListas(r.listas);
   document.body.classList.remove('r-adm','r-med','r-enf');document.body.classList.add('r-'+ME.rol);applyAdmin();buildNav()}
 async function paso3(){lgStep(3);const esMd=ME.rol==='med';$('lg3T').textContent=esMd?'Elegir enfermero del equipo':'Elegir médico del equipo';$('lgMedL').textContent=esMd?'Enfermero de guardia':'Médico de guardia';$('lgYo').textContent=`${ME.nom}${ME.mat?' · '+matTxt(ME.mat):''}`;$('lgUni').innerHTML=opts(UNIDADES,'Seleccionar…');$('lgLug').innerHTML=opts(LUG);
   if(EQ){$('lgUni').value=EQ.unidad;$('lgLug').value=EQ.lugar}
@@ -3508,6 +3525,9 @@ table th{background:#f6f9f9}
  .tm{flex:none;padding:3px 8px 3px 4px}.tm .avi{width:24px;height:24px;font-size:10px}.tm small:last-child{display:none}
  main.wrap{padding:12px 10px 30px}
  #admActs,.acts:has(#bFinal){bottom:calc(78px + env(safe-area-inset-bottom))!important}
+ /* 4.19: menú siempre visible; las ventanas se abren arriba del menú; solo se oculta con el teclado abierto */
+ .ov:not(#ovLogin){bottom:calc(76px + env(safe-area-inset-bottom))}.ov .dlg{max-height:calc(100% - 8px)}
+ body.teclado .side{display:none}body.teclado{padding-bottom:20px}body.teclado .ov:not(#ovLogin){bottom:0}body.teclado #admActs,body.teclado .acts:has(#bFinal){bottom:0!important}
 }
 
 /* Ingreso (diseño C): tarjeta dividida */
