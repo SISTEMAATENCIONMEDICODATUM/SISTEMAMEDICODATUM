@@ -58,6 +58,8 @@ body:not(.isadm) .adm{display:none!important}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div id="ovCarga" role="status" aria-live="polite"><div class="cgIn"><img id="cgLogo" alt="DATUM"><div class="cgSp"></div><p>Abriendo el sistema…</p></div></div>
+<style>#ovCarga{position:fixed;inset:0;z-index:9999;background:#f4f7f7;display:flex;align-items:center;justify-content:center;transition:opacity .25s}#ovCarga.fuera{opacity:0;pointer-events:none}#ovCarga .cgIn{text-align:center;color:#4f6769;font:15px "DM Sans",Arial,sans-serif}#ovCarga img{height:56px;display:block;margin:0 auto 18px}#ovCarga img:not([src]){display:none}#ovCarga .cgSp{width:34px;height:34px;margin:0 auto 12px;border:3px solid #c9dcd9;border-top-color:#0b6b62;border-radius:50%;animation:cgGira .8s linear infinite}@keyframes cgGira{to{transform:rotate(360deg)}}</style>
 
 <style>
 .top{background:var(--pri);color:var(--pri-ink)}
@@ -1019,7 +1021,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.17</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.18</p>
   </div></div>
 </div>
 <style>
@@ -1100,7 +1102,7 @@ body.r-enf #waits [data-go]{display:none}body.r-med #waits [data-del]{display:no
 .w.tt{border-left:5px solid #0b3d91}.w.tt.pos{border-left-color:#c8163c;background:#fff6f7}.ttB{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px}.ttB.pos{background:#fde9ec;color:#a3102b}.ttB.s{background:#e3ecfb;color:#0b3d91}
 .inicc{display:flex;align-items:center;gap:10px;border:1.5px solid var(--pri);border-radius:12px;padding:8px 12px;background:#fff;margin:0 0 12px}.inicc b{font-size:15px}.inicc .hint{margin:0;font-size:13px}.inicc .btn{margin-left:auto;flex:none}
 .alnoapto{background:#fde9ec;border:1.5px solid #f0a8b5;color:#8a1026;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}
-.side nav a .ni:empty{display:none}
+.side nav a .ni:empty{display:none}.side nav a .ni{display:none}
 .tcdr{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0;flex-wrap:wrap}.tcdr>span{font-weight:600}.tcseg{display:flex;gap:4px;flex-wrap:wrap}.tcseg label{margin:0;font-weight:400}.tcseg input{position:absolute;opacity:0;width:1px;height:1px}.tcseg span{display:inline-block;border:1.5px solid var(--line);border-radius:16px;padding:4px 10px;font-size:13px;cursor:pointer}.tcseg input:checked+span{background:var(--pri);color:#fff;border-color:var(--pri)}.tcseg input[value=Positivo]:checked+span{background:#c8163c;border-color:#c8163c}
 .actur{display:grid;grid-template-columns:1.2fr 1fr auto 1fr;gap:6px;align-items:center;margin-bottom:6px}
 .pit tr.off td{opacity:.5}.pit select,.pit input{min-height:38px;padding:4px 8px;width:100%;box-sizing:border-box}.pit input[type=checkbox]{width:22px;height:22px;min-height:0;padding:0}.pit td{vertical-align:middle}
@@ -1263,7 +1265,10 @@ const MENUG={
   adm:[['Inicio',['inicio']],['Registros',['registros','total','alcohol']],['Pacientes',['pacientes','estad']],['Stock',['stock']],['Configuración',['config']]]};
 const TABN=v=>({espera:'Sala de espera',atencion:'Admisión',stock:'Stock U.S.',insumos:'Insumos',pedido:'Pedido YPF',pint:'Pedido interno',registros:'Registro de atenciones',total:ME&&ME.rol==='adm'?'Registro diario':'Atenciones',alcohol:'Controles de ingreso',pacientes:'Operarios atendidos',estad:'Estadísticas'})[v]||v;
 const grupoDe=v=>((ME&&MENUG[ME.rol])||[]).find(g=>g[1].includes(v));
-function buildNav(){const G2=ME&&MENUG[ME.rol];$('nav').innerHTML=G2?G2.map(g=>`<a href="#${g[1][0]}" data-v="${g[1][0]}" data-g="${esc(g[0])}"><i class="ni"></i><span class="nt">${esc(g[0])}</span>${g[0]==='Atenciones'?' <span class="bd" id="bdGEsp"></span>':''}</a>`).join(''):'';navBadges()}
+/* 4.18: dibujos simples de línea para el menú de abajo del celular (no son emojis) */
+const NAVIC={"Inicio": "<path d=\"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z\"/>", "Atenciones": "<path d=\"M9 3h6v4H9z\"/><path d=\"M7 5H5v16h14V5h-2\"/><path d=\"M12 11v6M9 14h6\"/>", "Registro diario": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"17\" rx=\"1.5\"/><path d=\"M8 2v4M16 2v4M4 9h16M8 13h8M8 17h5\"/>", "Pacientes": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M16 14.2c2.8.2 5 2.6 5 5.8\"/>", "Stock": "<path d=\"M3 7l9-4 9 4-9 4z\"/><path d=\"M3 7v10l9 4 9-4V7M12 11v10\"/>", "Registros": "<path d=\"M8 6h12M8 12h12M8 18h12\"/><circle cx=\"4\" cy=\"6\" r=\"1\"/><circle cx=\"4\" cy=\"12\" r=\"1\"/><circle cx=\"4\" cy=\"18\" r=\"1\"/>", "Configuración": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/>"};
+const navIc=k=>NAVIC[k]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVIC[k]}</svg>`:'';
+function buildNav(){const G2=ME&&MENUG[ME.rol];$('nav').innerHTML=G2?G2.map(g=>`<a href="#${g[1][0]}" data-v="${g[1][0]}" data-g="${esc(g[0])}"><i class="ni">${navIc(g[0])}</i><span class="nt">${esc(g[0])}</span>${g[0]==='Atenciones'?' <span class="bd" id="bdGEsp"></span>':''}</a>`).join(''):'';navBadges()}
 function navBadges(){const a=$('bdGEsp'),b=$('bdEspera');if(a&&b)a.textContent=b.textContent}
 function renderGTabs(v){const g=grupoDe(v),el=$('gTabs');const tb=g?g[1].filter(x=>x!=='consulta'&&(x!=='pint'||ME.rol==='enf')):[];if(!g||tb.length<2||v==='consulta'||(v==='alcohol'&&esTactil()&&ME.rol!=='adm'&&location.hash==='#alcohol'&&ALCDESDE==='ini')){el.classList.add('hide');return}
   el.classList.remove('hide');el.innerHTML=tb.map(x=>x==='pint'?`<button type="button" class="ptab" data-gact="pint">${TABN(x)}</button>`:`<a href="#${x}" class="ptab${x===v?' on':''}">${esc(TABN(x))}${x==='alcohol'&&ALC.k&&ALC.k.total!=null&&$('alDesde').value===hoy()&&$('alHasta').value===hoy()?' · hoy '+ALC.k.total:''}</a>`).join('')}
@@ -1309,11 +1314,13 @@ async function sync(force){if(!TK||syncing)return;syncing=true;try{if(COLA.lengt
   if(JSON.stringify(r.equipo||null)!==JSON.stringify(EQ))setEquipo(r.equipo);renderAll();renderMeds();avisarAlertas()}setSt('En línea · Google')}catch(e){setSt('Sin conexión, reintentando…')}finally{syncing=false}}
 function lgStep(n){['lgS1','lgS2','lgS3','lgS4','lgS5'].forEach((k,i)=>$(k).classList.toggle('hide',i+1!==n));$('lgMsg').innerHTML=''}
 const lgErr=m=>{$('lgMsg').innerHTML=`<div class="msg e">${esc(m)}</div>`};
-function showLogin(m){alVistas=new Set();REVALC=0;TAT=0;CRED={v:-1,rows:[],bc:new Map(),bd:new Map()};ALC={sel:null,L:[],k:null,cfg:null,pend:[],posArm:false,cargado:false};try{scanParar()}catch(e){}PAD={v:-1,rows:[],map:new Map(),f:'',por:'',n:0};PADP=0;PDCAMB=null;alShown=[];$('svToast').classList.add('hide');TK=null;ME=null;EQ=null;G=null;me.owner=false;try{localStorage.removeItem('datum-tk')}catch(e){}document.body.classList.remove('r-adm','r-med','r-enf');applyAdmin();buildNav();renderTeam();setMe();lgStep(1);$('lgPin').value='';if(m)lgErr(m);$('ovLogin').classList.remove('hide')}
+/* 4.18: pantalla de carga hasta que el sistema tiene los datos (evita ver la pantalla vacía) */
+function ocultarCarga(){const c=$('ovCarga');if(!c||c.classList.contains('fuera'))return;c.classList.add('fuera');setTimeout(()=>c.remove(),300)}
+function showLogin(m){ocultarCarga();alVistas=new Set();REVALC=0;TAT=0;CRED={v:-1,rows:[],bc:new Map(),bd:new Map()};ALC={sel:null,L:[],k:null,cfg:null,pend:[],posArm:false,cargado:false};try{scanParar()}catch(e){}PAD={v:-1,rows:[],map:new Map(),f:'',por:'',n:0};PADP=0;PDCAMB=null;alShown=[];$('svToast').classList.add('hide');TK=null;ME=null;EQ=null;G=null;me.owner=false;try{localStorage.removeItem('datum-tk')}catch(e){}document.body.classList.remove('r-adm','r-med','r-enf');applyAdmin();buildNav();renderTeam();setMe();lgStep(1);$('lgPin').value='';if(m)lgErr(m);$('ovLogin').classList.remove('hide')}
 document.querySelectorAll('.rolb').forEach(b=>b.onclick=()=>{LROL=b.dataset.rol;$('lgTit').textContent='Ingreso '+ROLN[LROL].toLowerCase();lgStep(2);setTimeout(()=>$('lgUsr').focus(),30)});
 $('lgBack').onclick=()=>lgStep(1);
 function setMe(){const n=$('meNom'),r=$('meRol');if(!n)return;if(!ME){n.textContent='—';r.textContent='';COLA=[];colaUI();return}colaLeer();colaAplicar();colaUI();setTimeout(colaEnviar,1500);n.textContent=ME.nom;r.textContent=({adm:'Administrador',med:'Médico',enf:'Enfermero'})[ME.rol]+(ME.mat?' · '+(/^M\.?P\b/i.test(ME.mat)?ME.mat:'MP '+ME.mat):'')}
-function datosSes(r){if(r.version)$('lgVer').textContent='Versión 4.17 · servidor '+r.version+(r.version!=='4.17'?' — falta actualizar Codigo.gs':'');ME={id:r.user.id,nom:r.user.nom,mat:r.user.mat,rol:r.user.rol,firma:r.user.firma||r.user.nom,unidad:''};if(r.firmas)FIRMAS=r.firmas;if(r.plantillas)PLANT=r.plantillas;if(r.logosV!=null)syncLogos(r.logosV);if(r.patgr){PATGR=r.patgr;if(!PATED&&!$('v-config').classList.contains('hide'))renderPatCfg()}if(r.padV!=null)setTimeout(()=>padSync(r.padV,true),0);alcSesion(r);setTimeout(setMe,0);me.owner=ME.rol==='adm';if(r.lugares)LUG=r.lugares;applyListas(r.listas);
+function datosSes(r){if(r.version)$('lgVer').textContent='Versión 4.18 · servidor '+r.version+(r.version!=='4.18'?' — falta actualizar Codigo.gs':'');ME={id:r.user.id,nom:r.user.nom,mat:r.user.mat,rol:r.user.rol,firma:r.user.firma||r.user.nom,unidad:''};if(r.firmas)FIRMAS=r.firmas;if(r.plantillas)PLANT=r.plantillas;if(r.logosV!=null)syncLogos(r.logosV);if(r.patgr){PATGR=r.patgr;if(!PATED&&!$('v-config').classList.contains('hide'))renderPatCfg()}if(r.padV!=null)setTimeout(()=>padSync(r.padV,true),0);alcSesion(r);setTimeout(setMe,0);me.owner=ME.rol==='adm';if(r.lugares)LUG=r.lugares;applyListas(r.listas);
   document.body.classList.remove('r-adm','r-med','r-enf');document.body.classList.add('r-'+ME.rol);applyAdmin();buildNav()}
 async function paso3(){lgStep(3);const esMd=ME.rol==='med';$('lg3T').textContent=esMd?'Elegir enfermero del equipo':'Elegir médico del equipo';$('lgMedL').textContent=esMd?'Enfermero de guardia':'Médico de guardia';$('lgYo').textContent=`${ME.nom}${ME.mat?' · '+matTxt(ME.mat):''}`;$('lgUni').innerHTML=opts(UNIDADES,'Seleccionar…');$('lgLug').innerHTML=opts(LUG);
   if(EQ){$('lgUni').value=EQ.unidad;$('lgLug').value=EQ.lugar}
@@ -1322,7 +1329,7 @@ function paso4(){lgStep(4);const e=EQ;
   $('lgEq').innerHTML=e?`<b>Médico:</b> ${esc(e.medNom)}${e.medMat?' · '+esc(matTxt(e.medMat)):''}<br><b>Enfermero:</b> ${esc(e.enfNom)}${e.enfMat?' · '+esc(matTxt(e.enfMat)):''}<br><b>Unidad:</b> ${esc(e.unidad)} · ${esc(e.lugar)}`:`<b>Médico:</b> ${esc(ME.nom)}${ME.mat?' · '+esc(matTxt(ME.mat)):''}<br><b>Enfermero:</b> <span style="color:#b7791f">sin enfermero asignado todavía</span>`;
   $('lgS4sub').textContent=e?'Desde ahora quedan conectados los dos':'Todavía ningún enfermero lo eligió';
   $('lgNota').innerHTML=e?`Los pacientes que cargue ${esc(e.enfNom)} los ve <b>solo ${esc(e.medNom)}</b>. Los dos nombres quedan arriba en la pantalla y salen solos en cada atención y en el PDF.`:'Cuando un enfermero lo elija como médico del equipo, sus pacientes van a aparecer en su Sala de espera y arriba se verán los dos nombres.'}
-function entrar(keep){lastAct=Date.now();if(keep===true&&/^#(consulta)?$/.test(location.hash))history.replaceState(null,'',location.hash==='#consulta'?'#espera':'#inicio');if(keep!==true&&location.hash!=='#inicio')history.replaceState(null,'','#inicio');$('ovLogin').classList.add('hide');setEquipo(EQ);REV=0;sync(true).then(()=>{route()});route()}
+function entrar(keep){lastAct=Date.now();if(keep===true&&/^#(consulta)?$/.test(location.hash))history.replaceState(null,'',location.hash==='#consulta'?'#espera':'#inicio');if(keep!==true&&location.hash!=='#inicio')history.replaceState(null,'','#inicio');$('ovLogin').classList.add('hide');setEquipo(EQ);REV=0;sync(true).then(()=>{route();ocultarCarga()},()=>ocultarCarga());route()}
 $('lgS2').addEventListener('submit',async e=>{e.preventDefault();const b=$('lgBtn');b.disabled=true;b.textContent='Ingresando…';$('lgMsg').innerHTML='';
   try{const r=await gs('ingresar',LROL,$('lgUsr').value,$('lgPin').value);TK=r.token;try{localStorage.setItem('datum-tk',TK)}catch(x){}datosSes(r);EQ=r.equipo||null;
     if(r.cambiar){lgStep(5);setTimeout(()=>$('lgN1').focus(),30)}else seguir()}catch(x){lgErr(x.message)}finally{b.disabled=false;b.textContent='Ingresar'}});
@@ -1335,11 +1342,11 @@ $('lgGo').onclick=entrar;
 $('svTX').onclick=cerrarAviso;$('svTGo').onclick=()=>{cerrarAviso();location.hash='espera'};
 $('bSalir').onclick=async()=>{const bs=$('bSalir');if(COLA.length&&bs.dataset.c!=='1'){bs.dataset.c='1';setTimeout(()=>bs.dataset.c='',9000);colaAviso(`Hay ${COLA.length} registro${COLA.length>1?'s':''} sin enviar. Conéctese para que se envíen antes de salir. Si sale igual, se descartan: toque «Salir» otra vez para confirmar.`,'err');return}if(COLA.length){COLA=[];colaGuardar();colaUI()}bs.dataset.c='';const t=TK;S.at=new Map();S.pac=new Map();REV=0;showLogin();renderAll();try{await gs('salir',t)}catch(e){}};
 async function initStore(){
-  loadLocal();try{$('lgLogo').src=$('logoTop').src;$('lgLogo2').src=$('logoTop').src;$('lgVer2').textContent=$('lgVer').textContent.split(' ·')[0]}catch(e){}
+  loadLocal();try{$('cgLogo').src=$('logoTop').src}catch(e){}setTimeout(ocultarCarga,20000);try{$('lgLogo').src=$('logoTop').src;$('lgLogo2').src=$('logoTop').src;$('lgVer2').textContent=$('lgVer').textContent.split(' ·')[0]}catch(e){}
   setInterval(()=>{if(TK&&ME&&!document.hidden)sync(false)},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ME){if(!chkInact())sync(false)}});
   setInterval(chkInact,20000);
   if(!TK){setSt('');showLogin();return}
-  setSt('Conectando…');try{const r=await gs('sesion',TK);datosSes(r);EQ=r.equipo||null;if(r.cambiar){$('ovLogin').classList.remove('hide');lgStep(5)}else if((ME.rol==='enf'||ME.rol==='med')&&!(EQ&&EQ.unidad)){$('ovLogin').classList.remove('hide');paso3()}else entrar(true)}catch(e){showLogin(/venci|cerrada/.test(e.message)?'':e.message)}
+  setSt('Conectando…');try{const r=await gs('sesion',TK);datosSes(r);EQ=r.equipo||null;if(r.cambiar){ocultarCarga();$('ovLogin').classList.remove('hide');lgStep(5)}else if((ME.rol==='enf'||ME.rol==='med')&&!(EQ&&EQ.unidad)){ocultarCarga();$('ovLogin').classList.remove('hide');paso3()}else entrar(true)}catch(e){showLogin(/venci|cerrada/.test(e.message)?'':e.message)}
 }
 
 /* ---------- Perfil y roles ---------- */
@@ -3484,14 +3491,15 @@ table th{background:#f6f9f9}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:gira .7s linear infinite;vertical-align:-2px}@keyframes gira{to{transform:rotate(360deg)}}
 /* celular / tablet: menú abajo */
 @media(max-width:900px){
- body{padding-left:0;padding-bottom:70px}
- .side{top:auto;bottom:0;right:0;width:auto;height:64px;flex-direction:row;padding:0;border-right:0;border-top:1.5px solid #c9dcd9;background:#fff;overflow:visible}
+ body{padding-left:0;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+ .side{top:auto;bottom:0;right:0;width:auto;height:calc(76px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)!important;align-items:flex-start;flex-direction:row;padding:0;border-right:0;border-top:1.5px solid #c9dcd9;background:#fff;overflow:visible}
  .sideLogo,.sideSec,.sideMe{display:none}
  .side nav{flex-direction:row;width:100%;overflow-x:auto;scrollbar-width:none;gap:0;padding:0 4px}.side nav::-webkit-scrollbar{display:none}
- .side nav a{flex-direction:column;gap:2px;font-size:10.5px;padding:7px 6px 5px;min-width:76px;min-height:62px;border-radius:0;justify-content:center;text-align:center;position:relative}
- .side nav a .ni{font-size:19px;width:auto}
- .side nav a.on{background:none;color:#0b6b62;box-shadow:inset 0 3px 0 #0b6b62;font-weight:700}
- .side nav a .bd{position:absolute;top:4px;right:12px;margin:0;min-width:18px;height:18px;font-size:11px}
+ .side nav a{flex:1 1 0;flex-direction:column;gap:3px;font-size:13px;font-weight:600;padding:6px 2px 5px;min-width:0;min-height:64px;margin:5px 2px;border-radius:12px;justify-content:center;text-align:center;position:relative;line-height:1.1}
+ .side nav a .ni{display:block!important;width:26px;height:26px}.side nav a .ni svg{width:26px;height:26px;display:block}
+ .side nav a.on{background:#e1f0ee;color:#0b6b62;box-shadow:none;font-weight:800}
+ .side nav a .bd{position:absolute;top:3px;right:calc(50% - 26px);margin:0;min-width:20px;height:20px;font-size:12px;line-height:20px}
+ body.r-adm .side nav a{font-size:11.5px}
  .top .wrap{padding:8px 12px;gap:6px 8px}
  .mLogo{display:block!important;height:28px;width:auto;background:#fff;border-radius:6px}.mOut{display:inline-flex!important;min-height:32px!important;padding:3px 10px!important}
  .top h1{font-size:15.5px;flex:1}.top .sp{display:none}
@@ -3499,7 +3507,7 @@ table th{background:#f6f9f9}
  .teamBox{order:5;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.teamBox::-webkit-scrollbar{display:none}
  .tm{flex:none;padding:3px 8px 3px 4px}.tm .avi{width:24px;height:24px;font-size:10px}.tm small:last-child{display:none}
  main.wrap{padding:12px 10px 30px}
- #admActs,.acts:has(#bFinal){bottom:66px!important}
+ #admActs,.acts:has(#bFinal){bottom:calc(78px + env(safe-area-inset-bottom))!important}
 }
 
 /* Ingreso (diseño C): tarjeta dividida */
