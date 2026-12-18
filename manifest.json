@@ -1,6 +1,6 @@
 {
- "name": "Sistema de Atenciones Médicas DATUM",
- "short_name": "DATUM",
+ "name": "SiGUS · Sistema de Gestión de Unidades Sanitarias",
+ "short_name": "SiGUS",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
