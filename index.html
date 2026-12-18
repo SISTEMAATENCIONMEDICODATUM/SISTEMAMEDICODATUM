@@ -231,16 +231,16 @@ main{padding:22px 0 60px}
           <div><label for="sTa">TA (mmHg)</label><input id="sTa" placeholder="120/80" inputmode="numeric" maxlength="7"></div>
           <div><label for="sFc">FC (lpm)</label><input id="sFc" type="number" min="0" inputmode="numeric"></div>
           <div><label for="sFr">FR (rpm)</label><input id="sFr" type="number" min="0" inputmode="numeric"></div>
-          <div><label for="sTemp">Temperatura</label><div class="uw"><input id="sTemp" type="number" step="0.1" inputmode="decimal"><span class="un">°C</span></div></div>
-          <div><label for="sSat">SatO₂</label><div class="uw"><input id="sSat" type="number" min="0" max="100" inputmode="numeric"><span class="un">%</span></div></div>
-          <div><label for="sHgt">Glucemia</label><div class="uw"><input id="sHgt" type="number" min="0" inputmode="numeric"><span class="un">mg/dL</span></div></div>
+          <div><label for="sTemp">Temperatura</label><div class="uw"><input id="sTemp" inputmode="decimal" maxlength="4" autocomplete="off" placeholder="367 = 36.7"><span class="un">°C</span></div></div>
+          <div><label for="sSat">SatO₂</label><div class="uw"><input id="sSat" inputmode="numeric" maxlength="3" autocomplete="off"><span class="un">%</span></div></div>
+          <div><label for="sHgt">Glucemia</label><div class="uw"><input id="sHgt" inputmode="numeric" maxlength="3" autocomplete="off"><span class="un">mg/dL</span></div></div>
         </div>
         <div class="row gymOnly hide" style="margin-top:12px">
           <div><label for="sPeso">Peso (kg)</label><input id="sPeso" type="number" step="0.1" min="0" inputmode="decimal"></div>
           <div><label for="sTalla">Talla (cm)</label><input id="sTalla" type="number" step="0.1" min="0" inputmode="decimal"></div>
           <div><label>IMC</label><div class="edad" id="sImc">—</div></div>
         </div>
-        <div id="svAlert"></div>
+        <div id="tempW"></div><div id="svAlert"></div>
       </div>
       <div class="card">
         <h2 style="margin-bottom:12px">Antecedentes</h2>
@@ -349,6 +349,7 @@ main{padding:22px 0 60px}
   </div>
   <div class="card hide" id="iForm" style="margin-top:18px;border:2px solid var(--pri)">
     <div class="sec"><div id="iSum"></div><button class="btn" id="bICancel" type="button">Cerrar</button></div>
+    <div id="iChk"></div>
     <div class="f"><label>¿Se usaron insumos?</label><div class="seg"><label><input type="radio" name="uins" value="Sí">Sí</label><label><input type="radio" name="uins" value="No">No</label></div></div>
     <div id="iPick" class="hide">
       <div class="sug" style="margin-top:12px"><label for="qIns">Insumo (del stock de la unidad)</label><input id="qIns" autocomplete="off" placeholder="Buscar insumo…"><ul id="sIns" class="hide"></ul></div>
@@ -851,6 +852,15 @@ main{padding:22px 0 60px}
   <div id="siMsg"></div>
   <h3 style="font-size:15px;margin:16px 0 6px">Últimos movimientos</h3><div id="siMov" class="hint">Cargando…</div>
 </div></div>
+<div class="ov hide" id="ovNuevo"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nvTit" style="max-width:620px">
+  <div class="sec"><div><h2 id="nvTit">Agregar ítem nuevo</h2><p class="hint" id="nvSub" style="margin:4px 0 0"></p></div><button class="btn" id="bNvClose" type="button" aria-label="Cerrar">✕</button></div>
+  <div class="f"><label for="nvN">Nombre</label><input id="nvN" placeholder="Ej.: ESOMEPRAZOL" autocomplete="off"></div>
+  <div class="row"><div><label for="nvT">Tipo</label><select id="nvT"><option>Medicación</option><option selected>Insumo</option><option>Equipamiento</option></select></div><div><label for="nvP">Presentación / dosis</label><input id="nvP" placeholder="Ej.: 20 MG COMP."></div></div>
+  <div class="row"><div><label for="nvC">Cantidad</label><input id="nvC" inputmode="numeric" placeholder="Ej.: 14"></div><div><label for="nvV">Vence (mes/año)</label><input id="nvV" inputmode="numeric" placeholder="MM/AAAA" maxlength="7"></div><div><label for="nvM">Mínimo</label><input id="nvM" inputmode="numeric" placeholder="Opcional"></div></div>
+  <div id="nvPar"></div><div id="nvMsg"></div>
+  <div class="acts"><button class="btn" id="bNvNo" type="button">Cancelar</button><button class="btn p" id="bNvOk" type="button">+ Agregar al stock</button></div>
+  <p class="hint" style="margin-top:10px">Se agrega solo al stock de su unidad y queda registrado a su nombre. El administrador lo ve marcado «Nuevo · a revisar».</p>
+</div></div>
 <div class="ov hide" id="ovStF"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="sfTit" style="max-width:680px">
   <div class="sec"><div><h2 id="sfTit">Firmar y entregar control de stock</h2><p class="hint" id="sfSub" style="margin:4px 0 0"></p></div><button class="btn" id="bSfClose" type="button" aria-label="Cerrar">✕</button></div>
   <div id="sfKp" class="stk-kp" style="grid-template-columns:repeat(5,1fr)"></div>
@@ -1021,7 +1031,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.21</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.22</p>
   </div></div>
 </div>
 <style>
@@ -1287,7 +1297,20 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.21';
+const VER_CLI='4.22';
+/* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, correos, usuarios, mails y textos de plantillas) */
+const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
+const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
+  const t=(el.getAttribute('type')||'text').toLowerCase();if(t!=='text'&&t!=='search')return false;if(el.id==='sTemp'||el.id==='sSat'||el.id==='sHgt')return false;return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]')};
+document.addEventListener('input',e=>{const el=e.target;if(e.isComposing||!mayOk(el))return;const v=el.value,u=v.toLocaleUpperCase('es-AR');if(u===v||u.length!==v.length)return;
+  const a=el.selectionStart,b=el.selectionEnd;el.value=u;try{if(a!=null)el.setSelectionRange(a,b)}catch(x){}},true);
+/* 4.22: temperatura 367 = 36.7; saturación y glucemia solo números */
+function tempFmt(v){v=String(v||'').replace(',','.').replace(/[^\d.]/g,'');const i=v.indexOf('.');if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,'');
+  if(i<0){if(v.length>=3)v=v.slice(0,2)+'.'+v.slice(2,3)}else{const [e,d]=v.split('.');v=e.slice(0,2)+'.'+d.slice(0,1)}return v}
+function tempAviso(){const v=parseFloat($('sTemp').value);$('tempW').innerHTML=$('sTemp').value&&isFinite(v)&&(v<34||v>42)?'<div class="msg e">Revise la temperatura: '+esc($('sTemp').value)+' °C está fuera de lo habitual.</div>':''}
+document.addEventListener('input',e=>{const el=e.target;if(el.id==='sTemp'){const f=tempFmt(el.value);if(f!==el.value){el.value=f;try{el.setSelectionRange(f.length,f.length)}catch(x){}}if(!$('sTemp').value||parseFloat(el.value)>=34)$('tempW').innerHTML=''}
+  else if(el.id==='sSat'||el.id==='sHgt'){const f=el.value.replace(/\D/g,'');if(f!==el.value)el.value=f}},true);
+document.addEventListener('focusout',e=>{if(e.target.id==='sTemp')tempAviso()});
 const vMayor=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
 function avisoVersion(v){if(!v||v===VER_CLI||document.getElementById('verAviso'))return;const d=document.createElement('div');d.id='verAviso';
   d.innerHTML=`<span>Hay una versión nueva del sistema (${esc(v)}).</span><button type="button" class="btn p">Actualizar</button>`;
@@ -1520,12 +1543,13 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 (()=>{let k=-1,res=[];const inp=$('qMed'),ul=$('sMed');
   const show=()=>{const q=norm(inp.value.trim());k=-1;const SL=stkItems('Medicación');
     res=(SL||meds().filter(m=>m.disp!==false)).filter(m=>!q||norm(m.n+' '+(m.p||'')).includes(q)).map(m=>[m,!q?0:norm(m.n).startsWith(q)?0:norm(m.n).includes(' '+q)?1:norm(m.n).includes(q)?2:3]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]).slice(0,14);
-    const extra=q&&!res.some(m=>norm(m.n)===q)?`<li data-x="1"><small>Agregar «${esc(inp.value.trim())}» (${SL?'no está en el stock de la unidad: no se descuenta':'no está en la lista'})</small></li>`:'';
+    const extra=q&&!res.some(m=>norm(m.n)===q)?(SL&&ME&&ME.rol==='enf'?`<li data-nv="1" style="color:var(--pri);font-weight:600">+ Agregar «${esc(inp.value.trim())}» al stock de la unidad</li>`:'')+`<li data-x="1"><small>Usar «${esc(inp.value.trim())}» sin agregarlo al stock (${SL?'no se descuenta':'no está en la lista'})</small></li>`:'';
     ul.innerHTML=res.map((m,i)=>`<li data-i="${i}" class="lis"><span>${esc(m.n)} <small>${esc(m.p||'')}</small></span>${SL?sbadge(stkEstado(m)):''}</li>`).join('')+extra||'<li><small>No hay medicación cargada en el stock de la unidad</small></li>';ul.classList.remove('hide')};
   const pick=m=>{medSel.push({n:m.n,p:m.p||'',dosis:'',cant:'1',via:viaDe(m.p)});inp.value='';ul.classList.add('hide');renderMedSel();dirty=true;const ins=$('medList').querySelectorAll('input[data-f=dosis]');ins[ins.length-1]?.focus()};
   inp.onfocus=show;inp.oninput=show;
-  inp.onkeydown=e=>{const lis=[...ul.querySelectorAll('li[data-i],li[data-x]')];if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!lis.length)return;e.preventDefault();k=(k+(e.key==='ArrowDown'?1:-1)+lis.length)%lis.length;lis.forEach((l,i)=>l.classList.toggle('k',i===k))}else if(e.key==='Enter'){e.preventDefault();const li=lis[k<0?0:k];if(!li)return;li.dataset.x?pick({n:inp.value.trim(),p:''}):pick(res[+li.dataset.i])}else if(e.key==='Escape')ul.classList.add('hide')};
-  ul.onmousedown=e=>{const li=e.target.closest('li');if(!li)return;e.preventDefault();if(li.dataset.x)pick({n:inp.value.trim(),p:''});else if(li.dataset.i)pick(res[+li.dataset.i])};
+  const nuevo=()=>{const t=inp.value.trim();ul.classList.add('hide');abrirNuevo(t,'Insumo',m=>{pick(m);renderInsSel()})};
+  inp.onkeydown=e=>{const lis=[...ul.querySelectorAll('li[data-i],li[data-x],li[data-nv]')];if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!lis.length)return;e.preventDefault();k=(k+(e.key==='ArrowDown'?1:-1)+lis.length)%lis.length;lis.forEach((l,i)=>l.classList.toggle('k',i===k))}else if(e.key==='Enter'){e.preventDefault();const li=lis[k<0?0:k];if(!li)return;li.dataset.nv?nuevo():li.dataset.x?pick({n:inp.value.trim(),p:''}):pick(res[+li.dataset.i])}else if(e.key==='Escape')ul.classList.add('hide')};
+  ul.onmousedown=e=>{const li=e.target.closest('li');if(!li)return;e.preventDefault();if(li.dataset.nv)nuevo();else if(li.dataset.x)pick({n:inp.value.trim(),p:''});else if(li.dataset.i)pick(res[+li.dataset.i])};
   inp.onblur=()=>setTimeout(()=>ul.classList.add('hide'),150);
 })();
 
@@ -1632,11 +1656,19 @@ $('bEspera').onclick=async()=>{
 
 
 /* ---------- Insumos ---------- */
-let insId=null,insSel=[];
+let insId=null,insSel=[],chkSel=[];
+/* 4.22: lo que indicó el médico, con la cantidad, para que enfermería lo chequee */
+function renderChk(a){const M=(a&&a.meds)||[];if(!M.length){$('iChk').innerHTML='';return}const n=chkSel.filter(x=>x.chk).length;
+  $('iChk').innerHTML=`<div class="f" style="margin-top:10px"><label>Medicación indicada por el médico: chequee lo que entrega o aplica</label><div style="overflow-x:auto"><table class="chkT"><thead><tr><th style="width:52px">Listo</th><th>Medicación</th><th>Presentación / dosis</th><th style="text-align:center">Cant.</th><th>Entregado</th><th>Vía</th></tr></thead><tbody>${M.map((m,i)=>{const c=chkSel[i]||{},dif=c.entr!==''&&String(c.entr)!==String(m.cant||'');return `<tr class="${c.chk?'on':''}"><td><input type="checkbox" data-chk="${i}" ${c.chk?'checked':''} aria-label="Chequeado ${esc(m.n)}"></td><td><b>${esc(m.n)}</b></td><td>${esc([m.dosis,m.p].filter(Boolean).join(' · ')||'—')}</td><td class="q">${esc(m.cant||'—')}</td><td><input data-entr="${i}" value="${esc(c.entr)}" inputmode="decimal" style="width:72px;min-height:36px;padding:4px 8px${dif?';border-color:#e6b45a;background:#fdf0d5':''}" aria-label="Cantidad entregada de ${esc(m.n)}"></td><td>${esc(m.via||'—')}</td></tr>`}).join('')}</tbody></table></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap"><span class="al ${n===M.length?'g':'y'}">Chequeado ${n} de ${M.length}</span><button class="btn" type="button" id="bChkTodo">${n===M.length?'Destildar todo':'Tildar todo'}</button></div><div class="hint">Si entrega otra cantidad, corríjala en «Entregado»: en el PDF queda «indicado · entregado» y el stock descuenta lo entregado.</div></div>`}
+document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-chk]');if(c){chkSel[+c.dataset.chk].chk=c.checked;renderChk(S.at.get(insId))}});
+document.addEventListener('input',e=>{const c=e.target.closest&&e.target.closest('[data-entr]');if(c){chkSel[+c.dataset.entr].entr=c.value.replace(',','.').replace(/[^\d.]/g,'')}});
+document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('[data-entr]'))renderChk(S.at.get(insId))});
+document.addEventListener('click',e=>{if(e.target.id==='bChkTodo'){const t=!chkSel.every(x=>x.chk);chkSel.forEach(x=>x.chk=t);renderChk(S.at.get(insId))}});
 function renderInsumos(){
   const u=$('iUni').value;const all=[...S.at.values()].filter(a=>a.estado==='insumos');$('bdIns').textContent=all.length||'';
   const L=all.filter(a=>!u||a.unidad===u).sort((x,y)=>(x.tsMed||x.ts||0)-(y.tsMed||y.ts||0));
-  $('iList').innerHTML=L.length?L.map(a=>`<div class="w${a.id===insId?' ok':''}"><div class="t"><b>${esc(a.nom)}</b><span class="min" style="color:var(--pri)">${esc(a.horaMed||a.hora||'')}</span></div><small>DNI ${esc(a.dni)} · ${esc(a.empresa||'')} · ${esc(a.unidad)}</small><div><b>${esc(regLbl(a))}:</b> ${esc(dxPlan(a))}</div>${(a.meds||[]).length?`<small>Medicación: ${esc(a.meds.map(m=>[m.dosis,m.n,m.via].filter(Boolean).join(' ')).join(' + '))}</small>`:''}${svChips(a.sv)}<small>Médico: ${esc(a.mnom||'—')}</small><div class="acts"><button class="btn p" type="button" data-ins="${esc(a.id)}">Cargar insumos</button></div></div>`).join(''):'<div class="empty">No hay atenciones pendientes de insumos.</div>';
+  $('iList').innerHTML=L.length?L.map(a=>`<div class="w${a.id===insId?' ok':''}"><div class="t"><b>${esc(a.nom)}</b><span class="min" style="color:var(--pri)">${esc(a.horaMed||a.hora||'')}</span></div><small>DNI ${esc(a.dni)} · ${esc(a.empresa||'')} · ${esc(a.unidad)}</small><div><b>${esc(regLbl(a))}:</b> ${esc(dxPlan(a))}</div>${(a.meds||[]).length?`<div class="mcant">${a.meds.map(m=>`<div><b>${esc([m.n,m.dosis].filter(Boolean).join(' '))}</b>${m.p?` <small style="display:inline">${esc(m.p)}</small>`:''} · CANT. <b class="q">${esc(m.cant||'—')}</b>${m.via?' · '+esc(m.via):''}</div>`).join('')}</div>`:''}${svChips(a.sv)}<small>Médico: ${esc(a.mnom||'—')}</small><div class="acts"><button class="btn p" type="button" data-ins="${esc(a.id)}">Cargar insumos</button></div></div>`).join(''):'<div class="empty">No hay atenciones pendientes de insumos.</div>';
 }
 function renderInsSel(){
   $('insList').innerHTML=insSel.length?insSel.map((m,i)=>`<div class="med" style="grid-template-columns:minmax(0,1.6fr) 140px auto"><div><b>${esc(m.n)}</b>${m.p?` <small style="color:var(--mute)">${esc(m.p)}</small>`:''}${(()=>{const x=stkDe(m.n,'Insumo');if(!stkItems('Insumo'))return '';if(!x)return '<br><span class="sbd e">no está en el stock: no se descuenta</span>';const e=stkEstado(x);return '<br>'+(e.q!=null&&qty(m.cant)>e.q?`<span class="sbd r">solo quedan ${e.q}</span>`:sbadge(e))})()}</div><input data-i="${i}" value="${esc(m.cant||'')}" inputmode="decimal" placeholder="Cantidad" aria-label="Cantidad de ${esc(m.n)}"><button class="btn d" type="button" data-rm="${i}" aria-label="Quitar ${esc(m.n)}">✕</button></div>`).join(''):'<div class="hint" style="padding:6px 0">Sin insumos agregados.</div>';
@@ -1656,7 +1688,8 @@ document.querySelectorAll('input[name=uins]').forEach(r=>r.addEventListener('cha
 })();
 function openIns(id){const a=S.at.get(id);if(!a)return;insId=id;insSel=(a.insumos||[]).map(x=>({...x}));setRadio('uins',a.usoIns||'');$('iPick').classList.toggle('hide',a.usoIns!=='Sí');renderInsSel();
   const g=guardia();$('iEnf').value=a.insEnf||g.enom||a.enom||'';$('iEMat').value=a.insMat||g.emat||a.emat||'';$('iMsg2').innerHTML='';
-  $('iSum').innerHTML=`<div style="display:grid;gap:4px"><b style="font-size:18px">${esc(a.nom)}</b><small>DNI ${esc(a.dni)} · ${esc(a.empresa||'')} · ${esc(a.unidad)} · ${esc(a.lugar||'')}</small><div><b>${esc(regLbl(a))}:</b> ${esc(dxPlan(a))}</div>${(a.meds||[]).length?`<small>Medicación indicada: ${esc(a.meds.map(m=>[m.dosis,m.n,m.p,m.via].filter(Boolean).join(' ')).join(' + '))}</small>`:''}${a.trat?`<small>${esc(a.trat)}</small>`:''}</div>`;
+  $('iSum').innerHTML=`<div style="display:grid;gap:4px"><b style="font-size:18px">${esc(a.nom)}</b><small>DNI ${esc(a.dni)} · ${esc(a.empresa||'')} · ${esc(a.unidad)} · ${esc(a.lugar||'')}</small><div><b>${esc(regLbl(a))}:</b> ${esc(dxPlan(a))}</div>${a.trat?`<small>${esc(a.trat)}</small>`:''}</div>`;
+  chkSel=(a.meds||[]).map(m=>({chk:!!m.chk,entr:m.entr!==undefined&&m.entr!==''?String(m.entr):String(m.cant||'')}));renderChk(a);
   $('iForm').classList.remove('hide');renderInsumos();$('iForm').scrollIntoView({behavior:'smooth'})}
 $('iList').onclick=e=>{const b=e.target.closest('[data-ins]');if(b)openIns(b.dataset.ins)};
 $('bICancel').onclick=()=>{insId=null;$('iForm').classList.add('hide');renderInsumos()};
@@ -1665,8 +1698,12 @@ $('bIFin').onclick=async()=>{
   const a=S.at.get(insId);if(!a){flash('iMsg2','e','La atención ya no está disponible.');return}
   const u=radio('uins'),e=[];if(!u)e.push('Indique si se usaron insumos');if(u==='Sí'&&!insSel.length)e.push('Agregue al menos un insumo');if(u==='Sí'&&insSel.some(x=>!String(x.cant||'').trim()))e.push('Cantidad de cada insumo');if(!$('iEnf').value.trim())e.push('Enfermero/a');
   if(e.length){errMsg('iMsg2',e);return}
+  const fb=$('bIFin'),sinChk=chkSel.filter(x=>!x.chk).length;
+  if(sinChk&&fb.dataset.c!=='1'){fb.dataset.c='1';fb.textContent='Finalizar igual';flash('iMsg2','w',`Queda${sinChk>1?'n':''} ${sinChk} medicación${sinChk>1?'es':''} sin chequear. Tílde${sinChk>1?'las':'la'} o toque «Finalizar igual».`);setTimeout(()=>{fb.dataset.c='';fb.textContent='Finalizar atención'},15000);return}
+  fb.dataset.c='';fb.textContent='Finalizar atención';
   const en=$('iEnf').value.trim(),em=$('iEMat').value.trim();
-  const b={...a,usoIns:u,insumos:u==='Sí'?insSel.map(x=>({n:x.n,p:x.p||'',cant:String(x.cant).trim()})):[],insEnf:en,insMat:em,estado:'finalizada',finPor:uid||'local',tsFin:Date.now(),horaFin:ahora()};
+  const meds2=(a.meds||[]).map((m,i)=>{const c=chkSel[i]||{},o={...m,chk:!!c.chk};delete o.entr;if(c.entr!==undefined&&c.entr!==''&&String(c.entr)!==String(m.cant||''))o.entr=String(c.entr);return o});
+  const b={...a,meds:meds2,usoIns:u,insumos:u==='Sí'?insSel.map(x=>({n:x.n,p:x.p||'',cant:String(x.cant).trim()})):[],insEnf:en,insMat:em,estado:'finalizada',finPor:uid||'local',tsFin:Date.now(),horaFin:ahora()};
   if(!b.enom){b.enom=en;b.emat=em}
   try{await put('at',b);insId=null;$('iForm').classList.add('hide');
     $('iMsg').innerHTML=`<div class="msg s" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span>${esc(REGL[regOf(b)])} de ${esc(b.nom)} finalizada.</span><button class="btn p" type="button" id="bPdfIns">Ver PDF</button></div><div id="iMsg3"></div>`;$('bPdfIns').onclick=()=>pdfUna(b,'iMsg3');window.scrollTo({top:0})}
@@ -1703,7 +1740,8 @@ $('rTable').onclick=e=>{const b=e.target.closest('[data-v]');if(b)verAt(b.datase
 $('rTable').onkeydown=e=>{if(e.key==='Enter'){const b=e.target.closest('[data-v]');if(b)verAt(b.dataset.v)}};
 $('bPlan').onclick=()=>{const q=v=>{v=String(v??'');return /[",;\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const R=filtrar('r','medica').reverse().map(a=>[diaCorto(a.fecha),a.nom,a.empresa,dxPlan(a),tratPlan(a),a.mnom||a.enom].map(q).join(';'));saveFile(`registro_atenciones_${$('rDesde').value}_a_${$('rHasta').value}.csv`,'\ufeff'+['Día;Nombre y Apellido;Empresa;Diagnóstico Presuntivo;Tratamiento e Insumos;Nombre y apellido del Médico',...R].join('\r\n'),'rMsg','Planilla descargada. Se abre en Excel.')};
 let verId=null;
-const medTxt=m=>[m.n,m.p,m.dosis,m.via,m.cant&&'cantidad '+m.cant].filter(Boolean).join(' · ');
+const cantTxt=m=>m.entr!==undefined&&m.entr!==''&&String(m.entr)!==String(m.cant||'')?`indicado ${m.cant||'—'} · entregado ${m.entr}`:m.cant;
+const medTxt=m=>[m.n,m.p,m.dosis,m.via,m.cant&&'cantidad '+cantTxt(m)].filter(Boolean).join(' · ');
 function atRows(a){const s=a.sv||{},sg=a.seg,x=a.ex,gy=a.gym;return [['Registro',REGL[regOf(a)]],['Estado',estado(a)==='insumos'?'Pendiente de insumos (enfermería)':estado(a)==='espera'?'En sala de espera':'Finalizada'+(a.horaFin?' a las '+a.horaFin:'')],['Fecha y hora',`${fmtF(a.fecha)} ${a.hora}`],['Unidad sanitaria',a.unidad],['Lugar de atención',a.lugar],['Tipo de atención',a.tipo],['Operario',a.nom],['DNI',a.dni],['Fecha de nacimiento / edad',`${fmtF(a.fnac)} · ${a.edad} años`],['Teléfono',a.tel],['Función',a.funcion],['Empresa',a.empresa],['Alojamiento',[a.aloj,a.alojLugar,a.modulo].filter(Boolean).join(' – ')],['Obra social',a.os],['ART',a.art],['Alergias',aaTxt(a.alg,a.algT)],['APP',aaTxt(a.app,a.appT)],['Medicación habitual',aaTxt(a.mh,a.mhT)],['Servicio médico laboral',[a.emp,a.sml].filter(Boolean).join(' – ')],['Motivo de consulta',a.motivo],['Descripción del evento',a.evento],['Anamnesis',a.anam],['Signos vitales',[s.ta&&`TA ${s.ta}`,s.fc&&`FC ${s.fc}`,s.fr&&`FR ${s.fr}`,s.temp&&`T ${s.temp} °C`,s.sat&&`SatO₂ ${s.sat}%`,s.hgt&&`Glucemia ${s.hgt} mg/dl`,s.peso&&`Peso ${s.peso} kg`,s.talla&&`Talla ${s.talla} cm`,s.imc&&`IMC ${s.imc}`].filter(Boolean).join(' · ')],['Tipo de examen (EMP)',x?.tipo],['Resultados',exTxt(x).join('\n')],['Condición',x?.cond],['Preexistencias',x?.preex],['Diagnóstico (gimnasio)',gy?.dx],['Apto físico',gy?.apto],['Restricciones',gy?.restr],['Examen físico',a.examen],['Diagnóstico presuntivo',a.dx],['Tipo de riesgo',a.riesgo],['Medicación',(a.meds||[]).map(medTxt).join('\n')],['Tratamiento realizado',a.trat],['Insumos utilizados',a.usoIns==='No'?'No se utilizaron insumos':(a.insumos||[]).map(x=>[x.cant,x.n,x.p].filter(Boolean).join(' ')).join('\n')+(a.insEnf?`\nCargados por: ${a.insEnf}${a.insMat?' (MP '+a.insMat+')':''}`:'')],['Baja laboral',a.baja],['Derivación',a.deriv],['Seguimiento',sg&&(sg.req||sg.alta)?[sg.prox&&!sg.alta?'Próximo control '+fmtF(sg.prox):'',...(sg.controles||[]).map(c=>`${fmtF(c.fecha)}: ${c.nota}`),sg.alta?`Alta laboral ${fmtF(sg.alta.fecha)}: ${sg.alta.apto}${sg.alta.obs?' – '+sg.alta.obs:''}`:''].filter(Boolean).join('\n'):''],[regOf(a)==='medica'?'Epicrisis / observaciones':'Observaciones',a.obs],['Enviado por mail',a.envio?`${fmtF(a.envio.f)} ${a.envio.h||''} a ${a.envio.a||''}${a.envio.via?' (por '+a.envio.via+', con PDF)':''}`:''],['Médico',[a.mnom,a.mmat&&'MP '+a.mmat].filter(Boolean).join(' · ')],['Enfermero/a',[a.enom,a.emat&&'MP '+a.emat].filter(Boolean).join(' · ')]].filter(r=>r[1])}
 function verAt(id){const a=S.at.get(id);if(!a)return;verId=id;$('atTit').textContent=`Atención · ${a.nom}`;$('atBody').innerHTML=`<table>${atRows(a).map(([k,v])=>`<tr><th>${esc(k)}</th><td style="white-space:pre-wrap">${esc(v)}</td></tr>`).join('')}</table>`;
   $('bBorrarAt').textContent='Eliminar';$('bBorrarAt').dataset.c='';$('bBorrarAt').classList.toggle('hide',!me.owner);$('bAbrirAt').textContent=estado(a)==='espera'?'Completar':'Editar';$('bAbrirAt').disabled=esAdm();$('atMsg').innerHTML='';$('ovAt').classList.remove('hide')}
@@ -1954,7 +1992,7 @@ function pdfAtencion(P,a,conHist){
   if(r==='gym'){const it=[{l:'Diagnóstico',v:gy.dx,w:1.6},{l:'Apto físico',v:gy.apto,hl:/no/i.test(gy.apto||'')?'o':'g'}];if(gy.restr)it.push({l:'Restricciones',v:gy.restr,w:1.6});tilesCard('Diagnóstico y aptitud',it)}
   /* 7: tratamiento */
   {const meds=a.meds||[],cols=[['Medicación',.32],['Presentación / dosis',.34],['Cantidad',.2],['Vía',.14]],w0=W-6;
-    const rows=meds.map(m=>m.cant!==undefined?[m.n,[m.p,m.dosis].filter(Boolean).join(' · '),m.cant,m.via]:[m.n,m.p,m.dosis,m.via]);font('normal',9);
+    const rows=meds.map(m=>m.cant!==undefined?[m.n,[m.p,m.dosis].filter(Boolean).join(' · '),cantTxt(m),m.via]:[m.n,m.p,m.dosis,m.via]);font('normal',9);
     const rowH=rows.map(rw=>Math.max(...rw.map((v,i)=>d.splitTextToSize(vv(v),w0*cols[i][1]-3).length))*4.2+2);
     const ins=a.usoIns?(a.usoIns==='No'?'No se utilizaron insumos.':(a.insumos||[]).map(z=>[z.cant,z.n,z.p].filter(Boolean).join(' ')).join(', ')||'—'):'';
     const insTxt=(ins?'Insumos utilizados: '+ins:'')+(a.insEnf?(ins?'  ·  ':'')+'Cargados por: '+a.insEnf+(a.insMat?' '+matTxt(a.insMat):''):'');
@@ -2271,6 +2309,27 @@ function pedBanner(){if(!EQ||lugarN(EQ.lugar)!=='US FIJA TPC')return null;const 
 /* ---------- Stock U.S. ---------- */
 let stFil='todo',stTipo='',stQ='',stEdN=null,ADM_STK=null,ADM_RES=null,stRecs=null,stRecNro=null;
 const TIPOS=['Medicación','Insumo','Equipamiento'];
+/* 4.22: el enfermero agrega un ítem nuevo al stock de su unidad (desde Stock US o al cargar insumos) */
+let NV_CB=null;
+function abrirNuevo(nombre,tipo,cb){const D=stData();if(!D){flash('stMsg','e','Elija el equipo de guardia para ver el stock de su unidad.');return}NV_CB=cb||null;
+  $('nvSub').textContent='Stock de '+D.key;['nvP','nvC','nvV','nvM'].forEach(k=>$(k).value='');$('nvN').value=(nombre||'').toLocaleUpperCase('es-AR');$('nvT').value=tipo||'Insumo';$('nvPar').innerHTML='';$('nvMsg').innerHTML='';$('bNvOk').dataset.c='';
+  $('ovNuevo').classList.remove('hide');setTimeout(()=>$(nombre?'nvP':'nvN').focus(),50)}
+const nvParecidos=n=>{const D=stData(),k=norm(n);if(!D||!k)return [];const w=k.split(' ')[0];return D.items.filter(x=>{const z=norm(x.n);return z===k||(w.length>=4&&(z.split(' ')[0]===w||z.startsWith(w)))||(k.length>=5&&(z.includes(k)||k.includes(z)))}).slice(0,4)};
+function nvVence(t){t=String(t||'').trim();if(!t)return '';const m=/^(\d{1,2})\D?(\d{2}|\d{4})$/.exec(t);if(!m)return null;const mm=+m[1];if(mm<1||mm>12)return null;const y=m[2].length===2?'20'+m[2]:m[2];return y+'-'+String(mm).padStart(2,'0')}
+$('nvV').addEventListener('input',e=>{let v=e.target.value.replace(/[^\d]/g,'');if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2,6);e.target.value=v});
+['nvC','nvM'].forEach(k=>$(k).addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'')}));
+$('nvN').addEventListener('input',()=>{$('nvPar').innerHTML='';$('bNvOk').dataset.c=''});
+['bNvClose','bNvNo'].forEach(k=>$(k).onclick=()=>$('ovNuevo').classList.add('hide'));
+$('nvPar').onclick=e=>{const b=e.target.closest('[data-nvuse]');if(!b)return;const D=stData(),x=D&&D.items.find(i=>i.n===b.dataset.nvuse);$('ovNuevo').classList.add('hide');if(NV_CB&&x)NV_CB({n:x.n,p:x.p||''},true);else if(x)abrirItem(x.n)};
+$('bNvOk').onclick=async()=>{const n=$('nvN').value.trim(),v=nvVence($('nvV').value);
+  if(!n){flash('nvMsg','e','Escriba el nombre.');$('nvN').focus();return}if(v===null){flash('nvMsg','e','Vencimiento: escriba mes y año, por ejemplo 08/2027.');$('nvV').focus();return}
+  const par=nvParecidos(n),igual=par.find(x=>norm(x.n)===norm(n));
+  if(igual){$('nvPar').innerHTML=`<div class="msg w" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span><b>${esc(igual.n)}</b> ya está en el stock${stCant(igual)!==''?' · quedan '+esc(stCant(igual)):''}.</span><button class="btn" type="button" data-nvuse="${esc(igual.n)}">Usar ese</button></div>`;return}
+  if(par.length&&$('bNvOk').dataset.c!=='1'){$('bNvOk').dataset.c='1';$('nvPar').innerHTML=`<div class="msg w"><b>Ya hay uno parecido</b> (para no tener el mismo con dos nombres):${par.map(x=>`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap"><span><b>${esc(x.n)}</b>${x.p?' '+esc(x.p):''}${stCant(x)!==''?' · quedan '+esc(stCant(x)):''}</span><button class="btn" type="button" data-nvuse="${esc(x.n)}">Usar ese</button></div>`).join('')}<div style="margin-top:8px">Si es otro, toque de nuevo «Agregar al stock».</div></div>`;$('bNvOk').textContent='Es otro, agregar igual';return}
+  const b=$('bNvOk');b.disabled=true;try{const r=await gs('stockEnfAgregar',TK,{n,tipo:$('nvT').value,pres:$('nvP').value,cant:$('nvC').value,v:v||'',min:$('nvM').value});
+    if(S.stock)S.stock.items=r.items;$('ovNuevo').classList.add('hide');if(NV_CB)NV_CB({n:r.n,p:r.p});else{renderStock();flash('stMsg','s',`«${r.n}» se agregó al stock de la unidad.`)}}
+  catch(e){flash('nvMsg','e',e.message||'No se pudo agregar.')}finally{b.disabled=false;b.textContent='+ Agregar al stock';b.dataset.c=''}};
+document.addEventListener('click',e=>{if(e.target.id==='bStNuevo')abrirNuevo('','Insumo')});
 const mmyy=v=>v?v.slice(5,7)+'/'+v.slice(2,4):'';
 const mesDif=(a,b)=>{const[x,y]=a.split('-').map(Number),[p,q]=b.split('-').map(Number);return (p-x)*12+(q-y)};
 const mesHoyC=()=>hoy().slice(0,7);
@@ -2297,9 +2356,9 @@ function renderStock(nav){
   const kp=[['r','vencidos','#c8163c'],['o','vencen este mes','#e06a00'],['a','vencen en 1–3 meses','#b7791f'],['b','stock bajo','#b7791f'],['s','sin stock','#4d6669'],['e','falta completar','#9aa7a9'],['g','OK','#216e34']];
   const q=norm(stQ.trim());
   const pasa=x=>{const e=stEst(x,mes);if(stTipo&&x.tipo!==stTipo)return false;if(q&&!norm(x.n+' '+(x.p||'')).includes(q))return false;if(stFil==='todo')return true;if(stFil==='b')return e.bajo;if(stFil==='g')return e.k==='g';return e.k===stFil};
-  const tabla=L=>`<table class="stk-t"><thead><tr><th>Ítem</th><th style="text-align:center">Cant.</th><th>Vence</th><th>Estado</th></tr></thead><tbody>${L.map(x=>{const e=stEst(x,mes);return `<tr class="${e.k}" data-si="${esc(x.n)}" tabindex="0"><td>${esc(x.n)}${x.min?` <small style="color:var(--mute)">mín. ${x.min}</small>`:''}${x.p?`<br><small style="color:var(--mute)">${esc(x.p)}</small>`:''}</td><td class="n">${esc(stCant(x))||'<span style="color:#b5c0c2">_</span>'}</td><td>${esc(stVence(x))||(x.c===''?'<span style="color:#b5c0c2">completar</span>':'—')}</td><td><span class="sdot ${e.k}">${esc(e.t)}</span>${e.bajo&&e.k!=='b'?' <span class="sdot b">Bajo</span>':''}</td></tr>`}).join('')}</tbody></table>`;
+  const tabla=L=>`<table class="stk-t"><thead><tr><th>Ítem</th><th style="text-align:center">Cant.</th><th>Vence</th><th>Estado</th></tr></thead><tbody>${L.map(x=>{const e=stEst(x,mes);return `<tr class="${e.k}" data-si="${esc(x.n)}" tabindex="0"><td>${esc(x.n)}${x.nv?' <span class="nvb">Nuevo · a revisar</span>':''}${x.min?` <small style="color:var(--mute)">mín. ${x.min}</small>`:''}${x.p?`<br><small style="color:var(--mute)">${esc(x.p)}</small>`:''}</td><td class="n">${esc(stCant(x))||'<span style="color:#b5c0c2">_</span>'}</td><td>${esc(stVence(x))||(x.c===''?'<span style="color:#b5c0c2">completar</span>':'—')}</td><td><span class="sdot ${e.k}">${esc(e.t)}</span>${e.bajo&&e.k!=='b'?' <span class="sdot b">Bajo</span>':''}</td></tr>`}).join('')}</tbody></table>`;
   const secs=TIPOS.map(t=>{const L=D.items.filter(x=>x.tipo===t&&pasa(x));if(!L.length)return '';const k=Math.ceil(L.length/2);return `<div class="stk-sec">${t.toUpperCase()} (${L.length})</div><div class="stk-g">${tabla(L.slice(0,k))}${L.length>1?tabla(L.slice(k)):'<div></div>'}</div>`}).join('')||'<div class="empty">No hay ítems con este filtro.</div>';
-  $('stBody').innerHTML=`<div class="sec" style="flex-wrap:nowrap;align-items:flex-start;gap:16px"><div style="flex:1;min-width:0"><h2>Stock U.S. · ${esc(D.key)}</h2><p class="hint" style="margin:4px 0 0">${adm?'Vista del administrador: toque un ítem para corregir cantidad, vencimientos, nombre, tipo (medicación / insumo / equipamiento) o mínimo.':enf?'Toque un renglón para cargar cantidad y vencimientos. Cuando esté todo controlado, firme y entregue.':'Solo lectura: lo controla enfermería.'}</p></div><div class="ped-acts"><button class="btn" type="button" id="bStPdf">Descargar planilla</button>${enf?'<button class="btn" type="button" id="bStPI" style="border-color:#b7791f;color:#7a4a00">Pedido interno</button><button class="btn p" type="button" id="bStFirmar">Firmar y entregar</button>':''}</div></div>
+  $('stBody').innerHTML=`<div class="sec" style="flex-wrap:nowrap;align-items:flex-start;gap:16px"><div style="flex:1;min-width:0"><h2>Stock U.S. · ${esc(D.key)}</h2><p class="hint" style="margin:4px 0 0">${adm?'Vista del administrador: toque un ítem para corregir cantidad, vencimientos, nombre, tipo (medicación / insumo / equipamiento) o mínimo.':enf?'Toque un renglón para cargar cantidad y vencimientos. Cuando esté todo controlado, firme y entregue.':'Solo lectura: lo controla enfermería.'}</p></div><div class="ped-acts"><button class="btn" type="button" id="bStPdf">Descargar planilla</button>${enf?'<button class="btn" type="button" id="bStNuevo">+ Agregar ítem nuevo</button><button class="btn" type="button" id="bStPI" style="border-color:#b7791f;color:#7a4a00">Pedido interno</button><button class="btn p" type="button" id="bStFirmar">Firmar y entregar</button>':''}</div></div>
   <div class="stk-cab">${cab}<div><label>Unidad sanitaria</label><div class="v">${esc(D.key)}</div></div>${adm?'':`<div><label>Médico</label><div class="v">${esc(D.med||'—')}</div></div><div><label>Enfermero</label><div class="v">${esc(D.enf||'—')}</div></div>`}<div><label>Último control</label><div class="v">${esc(ult)}</div></div></div>
   <div class="stk-kp">${kp.map(([k,t,c])=>`<button type="button" data-sf="${k}" class="${stFil===k?'on':''}"><b style="color:${c}">${C[k]}</b>${t}</button>`).join('')}</div>
   <div class="stk-fl">${[['','Todo'],...TIPOS.map(t=>[t,t==='Insumo'?'Insumos':t])].map(([v,t])=>`<button type="button" data-st="${esc(v)}" class="${stTipo===v?'on':''}">${t}</button>`).join('')}${stFil!=='todo'?'<button type="button" data-sf="todo">✕ Quitar filtro de estado</button>':''}<span style="flex:1"></span><input id="stQ" placeholder="Buscar medicamento o insumo…" value="${esc(stQ)}" style="max-width:300px"></div>
@@ -2319,6 +2378,7 @@ let siLotes=[];
 function abrirItem(n){const D=stData();const x=D&&D.items.find(i=>i.n===n);if(!x)return;stEdN=n;const enf=ME.rol==='enf',adm=ME.rol==='adm';
   $('siTit').textContent=x.n;$('siSub').textContent=`${x.p?x.p+' · ':''}${x.tipo} · ${D.key}${x.min?' · mínimo '+x.min:''}`;$('siMsg').innerHTML='';
   siLotes=(x.lotes||[]).map(l=>({...l}));
+  if(adm&&x.nv)setTimeout(()=>{$('siMsg').innerHTML=`<div class="msg w" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Ítem nuevo agregado por <b>${esc(x.nv.por||'enfermería')}</b>${x.nv.f?' el '+esc(String(x.nv.f).slice(0,16)):''}. Revise nombre, tipo y cantidad.</span><button class="btn" type="button" id="bSiRev">Marcar revisado</button></div>`;$('bSiRev').onclick=()=>admItem({accion:'revisado',n:x.n},'Marcado como revisado.',true)},0);
   $('siBody').oninput=null;$('siBody').onclick=null;
   if(enf||adm)drawLotes(x);else $('siBody').innerHTML=`<table class="stk-t"><thead><tr><th>Cantidad</th><th>Vence</th><th>Estado</th></tr></thead><tbody>${(x.lotes||[]).map(l=>{const e=stEst({c:l.c,lotes:[l]},D.mes);return `<tr class="${e.k}"><td class="n">${l.c}</td><td>${mmyy(l.v)||'—'}</td><td><span class="sdot ${e.k}">${e.t}</span></td></tr>`}).join('')||`<tr><td colspan="3">${x.c===''?'Sin cargar todavía':'Sin stock'}</td></tr>`}</tbody></table>`+(adm?`<div class="row" style="align-items:end;margin-top:12px"><div><label for="siMin">Cantidad mínima (stock bajo si hay menos)</label><input id="siMin" type="number" min="0" value="${x.min||''}"></div><div style="flex:none"><button class="btn p" id="bSiMin" type="button">Guardar mínimo</button></div><div style="flex:none"><button class="btn d" id="bSiDel" type="button">Quitar ítem</button></div></div>`:'');
   if(false){$('bSiMin').onclick=()=>admItem({accion:'min',n:x.n,min:$('siMin').value},'Mínimo guardado.');$('bSiDel').onclick=e=>{const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Quitar de esta unidad?';return}admItem({accion:'quitar',n:x.n},'Ítem quitado.',true)}}
@@ -2438,7 +2498,7 @@ async function renderStockAdm(nav){
   if(nav||!ADM_RES){try{const [R,n]=await Promise.all([gs('stockResumen',TK),gs('stockNro',TK)]);ADM_RES={R,n}}catch(e){$('stAdmTop').innerHTML=`<div class="msg e">${esc(e.message)}</div>`;return}}
   const {R,n}=ADM_RES;
   $('stAdmTop').innerHTML=`<div class="sec"><div><h2>Stock de todas las unidades</h2><p class="hint" style="margin:4px 0 0">Toque «Ver» para ver y editar el stock de una unidad. La US FIJA TPC es una sola para todos.</p></div><div class="row" style="align-items:end;flex:none;gap:8px"><div style="flex:none"><button class="btn" id="bStXBaj" type="button">Descargar planilla Excel</button></div><div style="flex:none"><button class="btn p" id="bStXCar" type="button">Cargar planilla Excel</button><input type="file" id="stXFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hide"></div><div style="flex:none"><label for="stNro">Próximo N.º de planilla</label><input id="stNro" value="${esc(n)}" inputmode="numeric" style="width:130px"></div><div style="flex:none"><button class="btn" id="bStNro" type="button">Guardar</button></div></div></div>
-  <div id="stAdmTbl" style="overflow-x:auto"><table><thead><tr><th>Unidad</th><th>Dominio</th><th>Vencidos</th><th>Vencen este mes</th><th>Stock bajo</th><th>Sin stock</th><th>Último control</th><th></th></tr></thead><tbody>${R.map(r=>`<tr${ADM_STK&&ADM_STK.key===r.key?' style="background:#eef7f6"':''}><td><b>${esc(r.key)}</b></td><td>${esc(r.cab.dominio||'—')}</td>${r.cargado?`<td style="color:#c8163c;font-weight:700">${r.cnt.venc}</td><td style="color:#e06a00;font-weight:700">${r.cnt.mes}</td><td style="color:#b7791f;font-weight:700">${r.cnt.bajo}</td><td>${r.cnt.sin}</td>`:'<td colspan="4" class="hint">Sin cargar todavía</td>'}<td>${r.ult?`N.º ${esc(r.ult.nro)} · ${fTxt(r.ult.f)}<br><small>${esc(r.ult.entrega)}${r.ult.recibe?' → '+esc(r.ult.recibe):''} · ${esc(r.ult.est)}</small>`:'—'}</td><td><button class="btn${ADM_STK&&ADM_STK.key===r.key?' p':''}" type="button" data-admk="${esc(r.key)}" style="min-height:34px;padding:3px 12px">${ADM_STK&&ADM_STK.key===r.key?'Ocultar ▲':'Ver ▼'}</button>${r.key!=='US FIJA TPC'?` <button class="btn d" type="button" data-admdel="${esc(r.key)}" style="min-height:34px;padding:3px 12px" title="Borrar esta unidad del stock">Borrar</button>`:''}</td></tr>`).join('')}</tbody></table></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0">`;
+  <div id="stAdmTbl" style="overflow-x:auto"><table><thead><tr><th>Unidad</th><th>Dominio</th><th>Vencidos</th><th>Vencen este mes</th><th>Stock bajo</th><th>Sin stock</th><th>Último control</th><th></th></tr></thead><tbody>${R.map(r=>`<tr${ADM_STK&&ADM_STK.key===r.key?' style="background:#eef7f6"':''}><td><b>${esc(r.key)}</b>${r.nuevos?`<br><span class="nvb">${r.nuevos} nuevo${r.nuevos>1?'s':''} a revisar</span>`:''}</td><td>${esc(r.cab.dominio||'—')}</td>${r.cargado?`<td style="color:#c8163c;font-weight:700">${r.cnt.venc}</td><td style="color:#e06a00;font-weight:700">${r.cnt.mes}</td><td style="color:#b7791f;font-weight:700">${r.cnt.bajo}</td><td>${r.cnt.sin}</td>`:'<td colspan="4" class="hint">Sin cargar todavía</td>'}<td>${r.ult?`N.º ${esc(r.ult.nro)} · ${fTxt(r.ult.f)}<br><small>${esc(r.ult.entrega)}${r.ult.recibe?' → '+esc(r.ult.recibe):''} · ${esc(r.ult.est)}</small>`:'—'}</td><td><button class="btn${ADM_STK&&ADM_STK.key===r.key?' p':''}" type="button" data-admk="${esc(r.key)}" style="min-height:34px;padding:3px 12px">${ADM_STK&&ADM_STK.key===r.key?'Ocultar ▲':'Ver ▼'}</button>${r.key!=='US FIJA TPC'?` <button class="btn d" type="button" data-admdel="${esc(r.key)}" style="min-height:34px;padding:3px 12px" title="Borrar esta unidad del stock">Borrar</button>`:''}</td></tr>`).join('')}</tbody></table></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0">`;
   $('bStXBaj').onclick=()=>stockExcelBajar('stMsg');$('bStXCar').onclick=()=>{$('stXFile').value='';$('stXFile').click()};$('stXFile').onchange=()=>stockExcelLeer($('stXFile').files[0]);
   $('bStNro').onclick=async()=>{try{const v=await gs('stockNro',TK,$('stNro').value);ADM_RES.n=v;$('stNro').value=v;flash('stMsg','s',`Listo: la próxima planilla será la N.º ${v}.`)}catch(e){flash('stMsg','e',e.message)}};
   $('stAdmTbl').onclick=async e=>{const db=e.target.closest('[data-admdel]');if(db){const k=db.dataset.admdel,r=R.find(x=>x.key===k);
@@ -3536,7 +3596,7 @@ input:focus,select:focus,textarea:focus{border-color:#0b6b62;outline:none;box-sh
 .pal{border-width:1.5px;border-left-width:5px!important;border-radius:8px}
 .msg{border-radius:8px}
 .dlg{border:1.5px solid #c5d6d4;border-radius:12px;background:#fff}
-.ov{background:rgba(8,40,38,.45);z-index:60}.albor{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;padding:8px 10px;border:1.5px dashed var(--line);border-radius:10px;font-size:14px}.albor label{display:flex;gap:8px;align-items:center;cursor:pointer;margin:0;font-weight:600}.albor input[type=checkbox]{width:18px!important;height:18px!important;min-height:0!important;padding:0!important;flex:none;margin:0}.altab tr.alsel td{background:#fdecef}.altab input[type=checkbox]{width:18px;height:18px}#ovPl{z-index:61!important}#ovPlM{z-index:62!important}#svToast{z-index:70}
+.ov{background:rgba(8,40,38,.45);z-index:60}.nvb{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:700;background:#fdf0d5;color:#8a5a00;white-space:nowrap}.mcant{margin:4px 0;font-size:14.5px;line-height:1.45}.mcant .q{font-size:16px;color:var(--pri)}table.chkT td.q{font-size:20px;font-weight:800;text-align:center;color:var(--pri)}table.chkT tr.on td{background:#eaf6ef}table.chkT input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--pri)}table.chkT td{vertical-align:middle}#tempW .msg{margin-top:8px}.albor{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;padding:8px 10px;border:1.5px dashed var(--line);border-radius:10px;font-size:14px}.albor label{display:flex;gap:8px;align-items:center;cursor:pointer;margin:0;font-weight:600}.albor input[type=checkbox]{width:18px!important;height:18px!important;min-height:0!important;padding:0!important;flex:none;margin:0}.altab tr.alsel td{background:#fdecef}.altab input[type=checkbox]{width:18px;height:18px}#ovPl{z-index:61!important}#ovPlM{z-index:62!important}#svToast{z-index:70}
 table th{background:#f6f9f9}
 .stk-t,#prTable table,#stCtl table,#stAdmTbl table,#pedList table,#grRows table{border:1.5px solid #c5d6d4;border-radius:8px;border-collapse:separate;border-spacing:0;overflow:hidden}
 .w{border:1.5px solid #c5d6d4!important;border-radius:10px!important;background:#fff}
