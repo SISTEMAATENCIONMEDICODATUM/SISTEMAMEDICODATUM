@@ -191,7 +191,9 @@ main{padding:22px 0 60px}
         </div>
       </div>
       <div class="card">
-        <h2 style="margin-bottom:12px">Datos del operario</h2>
+        <div class="sec" style="margin-bottom:12px"><h2>Datos del operario</h2><button class="btn p hide" id="bAdmScan" type="button">Escanear credencial o DNI</button></div>
+        <div id="admCredW" class="hide" style="margin-bottom:12px"><label for="admCred">N.º de credencial</label><div style="display:flex;gap:8px"><input id="admCred" inputmode="numeric" placeholder="Escriba el número de la credencial" autocomplete="off"><button class="btn p" id="bAdmCred" type="button" style="flex:none">Buscar</button><button class="btn" id="bAdmCredNo" type="button" style="flex:none" aria-label="Cerrar">✕</button></div></div>
+        <div id="admScMsg"></div>
         <div class="row">
           <div><label for="pDni">DNI</label><input id="pDni" inputmode="numeric" placeholder="Sin puntos"><div id="dniMsg"></div></div>
           <div><label for="pNom">Nombre y apellido</label><input id="pNom"></div>
@@ -1031,7 +1033,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.22</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.23</p>
   </div></div>
 </div>
 <style>
@@ -1280,7 +1282,7 @@ const grupoDe=v=>((ME&&MENUG[ME.rol])||[]).find(g=>g[1].includes(v));
 /* 4.18: dibujos simples de línea para el menú de abajo del celular (no son emojis) */
 const NAVIC={"Inicio": "<path d=\"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z\"/>", "Atenciones": "<path d=\"M9 3h6v4H9z\"/><path d=\"M7 5H5v16h14V5h-2\"/><path d=\"M12 11v6M9 14h6\"/>", "Registro diario": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"17\" rx=\"1.5\"/><path d=\"M8 2v4M16 2v4M4 9h16M8 13h8M8 17h5\"/>", "Pacientes": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M16 14.2c2.8.2 5 2.6 5 5.8\"/>", "Stock": "<path d=\"M3 7l9-4 9 4-9 4z\"/><path d=\"M3 7v10l9 4 9-4V7M12 11v10\"/>", "Registros": "<path d=\"M8 6h12M8 12h12M8 18h12\"/><circle cx=\"4\" cy=\"6\" r=\"1\"/><circle cx=\"4\" cy=\"12\" r=\"1\"/><circle cx=\"4\" cy=\"18\" r=\"1\"/>", "Configuración": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/>"};
 const navIc=k=>NAVIC[k]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVIC[k]}</svg>`:'';
-function buildNav(){const G2=ME&&MENUG[ME.rol];$('nav').innerHTML=G2?G2.map(g=>`<a href="#${g[1][0]}" data-v="${g[1][0]}" data-g="${esc(g[0])}"><i class="ni">${navIc(g[0])}</i><span class="nt">${esc(g[0])}</span>${g[0]==='Atenciones'?' <span class="bd" id="bdGEsp"></span>':''}</a>`).join(''):'';navBadges()}
+function buildNav(){setTimeout(()=>{try{admScanBtn()}catch(e){}},0);const G2=ME&&MENUG[ME.rol];$('nav').innerHTML=G2?G2.map(g=>`<a href="#${g[1][0]}" data-v="${g[1][0]}" data-g="${esc(g[0])}"><i class="ni">${navIc(g[0])}</i><span class="nt">${esc(g[0])}</span>${g[0]==='Atenciones'?' <span class="bd" id="bdGEsp"></span>':''}</a>`).join(''):'';navBadges()}
 function navBadges(){const a=$('bdGEsp'),b=$('bdEspera');if(a&&b)a.textContent=b.textContent}
 function renderGTabs(v){const g=grupoDe(v),el=$('gTabs');const tb=g?g[1].filter(x=>x!=='consulta'&&(x!=='pint'||ME.rol==='enf')):[];if(!g||tb.length<2||v==='consulta'||(v==='alcohol'&&esTactil()&&ME.rol!=='adm'&&location.hash==='#alcohol'&&ALCDESDE==='ini')){el.classList.add('hide');return}
   el.classList.remove('hide');el.innerHTML=tb.map(x=>x==='pint'?`<button type="button" class="ptab" data-gact="pint">${TABN(x)}</button>`:`<a href="#${x}" class="ptab${x===v?' on':''}">${esc(TABN(x))}${x==='alcohol'&&ALC.k&&ALC.k.total!=null&&$('alDesde').value===hoy()&&$('alHasta').value===hoy()?' · hoy '+ALC.k.total:''}</a>`).join('')}
@@ -1297,7 +1299,7 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.22';
+const VER_CLI='4.23';
 /* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, correos, usuarios, mails y textos de plantillas) */
 const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
 const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
@@ -1554,7 +1556,7 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 })();
 
 const TXT=['pMod','sPeso','sTalla','exOtro','exAlc','exDrogCual','exOrinaCual','exPreex','gDx','gRestr','pDni','pNom','pFnac','pTel','pEmpresa','pFuncion','aMotivo','aEvento','sTa','sFc','sFr','sTemp','sSat','sHgt','aAnam','aExamen','aDx','aTrat','aDeriv','aObs'];
-function limpiar(){
+function limpiar(){try{admcReset()}catch(x){}
   autofClear();
   TXT.forEach(k=>$(k).value='');$('pAloj').value='';$('pAlojL').value='';updAloj();setSel('pOs','pOsO','',OS);setSel('pArt','pArtO','',ART);setAA({});artAuto=false;$('artHint').textContent='';$('pEmpSel').value='';$('pEmpresa').classList.add('hide');$('pEmp').value='';fillSml();
   ['tipo','riesgo','baja','ex','drog','orina','cond','gapto'].forEach(n=>setRadio(n,''));exPanelRender([]);setRadio('reg','medica');applyReg();updImc();medSel=[];renderMedSel();
@@ -1648,9 +1650,9 @@ function renderSum(){const o=collect(),s=o.sv;$('sumTxt').innerHTML=`<div style=
 $('bVerAdm').onclick=()=>{showAdm=!showAdm;setMode('consulta');if(showAdm)$('stage1').scrollIntoView({behavior:'smooth'})};
 $('bEspera').onclick=async()=>{
   const o=collect();const e=valA(o);if(e.length){errMsg('m1',e);$('m1').scrollIntoView({block:'center'});return}
-  const a={...(curAt||{}),...o,id:curId||gen(),estado:'espera',admPor:curAt?.admPor||uid||'local',ts:curAt?.ts||Date.now()};
+  const a={...(curAt||{}),...o,...(ADMC&&ADMC.cred?{cred:ADMC.cred}:{}),id:curId||gen(),estado:'espera',admPor:curAt?.admPor||uid||'local',ts:curAt?.ts||Date.now()};const credNueva=ADMC&&ADMC.nueva&&ADMC.cred?{cred:ADMC.cred,dni:a.dni,nom:a.nom,empresa:a.empresa,sector:a.funcion}:null;
   const b=$('bEspera');if(b.disabled)return;b.disabled=true;b.innerHTML='<span class="spin"></span> Cargando…';
-  try{await put('pac',pacFrom(o));await put('at',a);limpiar();flash('m1','s',`${a.nom} quedó en la sala de espera.`);$('m1').scrollIntoView({block:'center'})}catch(x){flash('m1','e','No se pudo guardar. Intente de nuevo.')}
+  try{await put('pac',pacFrom(o));await put('at',a);if(credNueva)gs('admCredNueva',TK,credNueva).then(()=>credSync(undefined,true)).catch(()=>{});limpiar();flash('m1','s',`${a.nom} quedó en la sala de espera.`);$('m1').scrollIntoView({block:'center'})}catch(x){flash('m1','e','No se pudo guardar. Intente de nuevo.')}
   finally{b.disabled=false;b.textContent='Cargar paciente'}
 };
 
@@ -2826,6 +2828,48 @@ function alcPendUI(){const P=ALC.pend||[],n=P.length,cfg=alcCfg(),ahoraM=Date.no
 document.addEventListener('click',e=>{const b=e.target.closest('[data-altc]');if(b){const a=(ALC.pend||[]).find(x=>x.id===b.dataset.altc)||ALC.L.find(x=>x.id===b.dataset.altc);if(a)alcTCAbrir(a)}});
 /* Credenciales en el equipo: la búsqueda es instantánea, sin esperar al servidor */
 let CRED={v:-1,rows:[],bc:new Map(),bd:new Map()},CREDLD=null;
+/* 4.22: Admisión · escanear credencial o DNI y completar los datos del paciente */
+let ADMC=null;
+const ADM_CLAVE=[['pNom','nom'],['pFnacT','fnac'],['pTel','tel'],['pFuncion','funcion'],['pEmpSel','empresa'],['pAloj','aloj'],['pOs','os'],['pArt','art']];
+function admcReset(){ADMC=null;$('admScMsg').innerHTML='';$('admCredW').classList.add('hide');$('admCred').value='';document.querySelectorAll('#v-atencion .falta').forEach(e=>e.classList.remove('falta'));document.querySelectorAll('#v-atencion .srcb').forEach(e=>e.remove())}
+function admScanBtn(){const b=$('bAdmScan');if(b)b.classList.toggle('hide',!ME||ME.rol==='adm'||!esTactil())}
+function admBeep(){try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=admBeep.c||(admBeep.c=new C()),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=1150;g.gain.value=.12;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.12)}catch(e){}}
+/* Código del DNI argentino (PDF417): campos separados por @ */
+function dniParse(t){const p=String(t||'').split('@');if(p.length<8)return null;let o;
+  if(p[0]===''||/^\s*$/.test(p[0])&&p.length>=9&&/\d{6,}/.test(p[1])){o={dni:p[1],ape:p[4],nomb:p[5],fnac:p[7],sexo:p[8]}}
+  else o={dni:p[4],ape:p[1],nomb:p[2],sexo:p[3],fnac:p[6]};
+  o.dni=String(o.dni||'').replace(/\D/g,'');if(o.dni.length<6)return null;const f=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(o.fnac||'').trim());o.fnac=f?`${f[3]}-${f[2]}-${f[1]}`:'';
+  o.nom=[o.ape,o.nomb].map(x=>String(x||'').trim()).filter(Boolean).join(' ').toLocaleUpperCase('es-AR');return o}
+function admSrc(id,txt,cls){const el=$(id);if(!el)return;const lb=document.querySelector(`label[for="${id}"]`)||el.closest('div')?.querySelector('label');if(!lb)return;lb.querySelector('.srcb')?.remove();lb.insertAdjacentHTML('beforeend',` <span class="srcb ${cls}">${txt}</span>`)}
+async function admScanOk(raw){admBeep();const t=String(raw||'').trim(),dni=dniParse(t);
+  if(dni){await admLlenar({dni:dni.dni,nom:dni.nom,fnac:dni.fnac,origen:'dni'});return}
+  const dig=t.replace(/\D/g,'');if(!dig){flash('admScMsg','e','No se reconoció el código. Pruebe de nuevo o escriba el número.');return}
+  await admBuscarCred(dig)}
+async function admBuscarCred(num){num=String(num||'').replace(/\D/g,'');if(!num){$('admCred').focus();return}
+  if(CRED.v<0)await credSync(undefined,true);const r=CRED.bc.get(credN(num));
+  if(r){const w=credW(r);await admLlenar({cred:w.cred,dni:String(w.dni||'').replace(/\D/g,''),nom:w.nom,empresa:w.empresa,funcion:w.sector,origen:'cred'})}
+  else{admcReset();ADMC={cred:num,nueva:true};$('admScMsg').innerHTML=`<div class="msg w">La credencial <b>${esc(num)}</b> no está cargada. Escriba los datos: al cargar el paciente, la credencial queda guardada para la próxima vez (el administrador la ve como nueva).</div>`;$('pDni').focus()}}
+async function admLlenar(o){admcReset();ADMC={cred:o.cred||'',nueva:false};
+  $('pDni').value=o.dni||'';$('pDni').oninput();
+  const src=o.origen==='dni'?['DNI','c']:['credencial','c'];
+  if(o.dni)admSrc('pDni',src[0],src[1]);
+  if(o.nom){$('pNom').value=o.nom;admSrc('pNom',src[0],src[1])}
+  if(o.fnac&&!$('pFnac').value){$('pFnac').value=o.fnac;const f=o.fnac.split('-');$('pFnacT').value=`${f[2]}/${f[1]}/${f[0]}`;updEdad();admSrc('pFnacT',src[0],src[1])}
+  if(o.empresa){$('pEmpresa').value=String(o.empresa).toLocaleUpperCase('es-AR');syncEmpSel();admSrc('pEmpSel',src[0],src[1])}
+  if(o.funcion&&!$('pFuncion').value.trim()){$('pFuncion').value=String(o.funcion).toLocaleUpperCase('es-AR');admSrc('pFuncion',src[0],src[1])}
+  document.querySelectorAll('#v-atencion .autof').forEach(e=>{const id=e.id;if(id&&!document.querySelector(`label[for="${id}"] .srcb`))admSrc(id,'padrón','p')});
+  const falta=ADM_CLAVE.filter(([id])=>{const e=$(id);if(!e||e.closest('.hide'))return false;return !String(e.value||'').trim()&&!(id==='pEmpSel'&&$('pEmpresa').value.trim())});
+  falta.forEach(([id])=>$(id).classList.add('falta'));
+  const quien=o.origen==='dni'?'DNI '+esc(o.dni):'Credencial '+esc(o.cred);
+  $('admScMsg').innerHTML=`<div class="msg s">${quien} · datos cargados.${falta.length?` Faltan ${falta.length} dato${falta.length>1?'s':''} (en amarillo).`:' No falta ningún dato.'}</div>`;
+  const prim=falta[0]?$(falta[0][0]):$('aMotivo');setTimeout(()=>{try{prim.focus();prim.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},60);
+  if(o.dni)gs('admEnEspera',TK,o.dni).then(r=>{if(r&&r.hora)$('admScMsg').insertAdjacentHTML('beforeend',`<div class="msg e"><b>Ya está en sala de espera</b> desde las ${esc(r.hora)}${r.unidad?' · '+esc(r.unidad):''}${r.por?' (cargado por '+esc(r.por)+')':''}. Revise antes de cargarlo de nuevo.</div>`)}).catch(()=>{})}
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('falta')&&String(e.target.value||'').trim())e.target.classList.remove('falta')});
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('falta')&&String(e.target.value||'').trim())e.target.classList.remove('falta')});
+$('bAdmScan').onclick=()=>{credSync(undefined,true);let f='';try{f=localStorage.getItem('datum-scanfoto')||''}catch(e){}if(f==='1')$('admCredW').classList.remove('hide');scanAbrir('adm')};
+$('bAdmCred').onclick=()=>admBuscarCred($('admCred').value);$('admCred').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();admBuscarCred($('admCred').value)}};
+$('bAdmCredNo').onclick=()=>$('admCredW').classList.add('hide');
+window.addEventListener('resize',()=>admScanBtn());
 function credSet(j){const rows=j.rows||[];CRED={v:j.v,rows,bc:new Map(rows.map(r=>[credN(r[0]),r])),bd:new Map(rows.filter(r=>r[1]).map(r=>[String(r[1]).replace(/\D/g,''),r]))}}
 function credSync(v,force){if(!TK||ME?.rol==='adm'&&!force&&$('v-alcohol').classList.contains('hide'))return Promise.resolve();if(!force&&v===CRED.v)return Promise.resolve();if(CREDLD)return CREDLD;
   CREDLD=(async()=>{try{credSet(await gs('alcCredLista',TK))}catch(e){}finally{CREDLD=null}})();return CREDLD}
@@ -3088,20 +3132,20 @@ function c128Gris(G,W,H){/* G: Uint8 gris W×H. Prueba filas y columnas */
   const L=Object.entries(cuenta).sort((a,b)=>b[1]-a[1]);return L.length?L[0][0]:null}
 function grisDe(c){const x=c.getContext('2d',{willReadFrequently:true}),d=x.getImageData(0,0,c.width,c.height).data,G=new Uint8Array(c.width*c.height);for(let i=0,j=0;j<G.length;i+=4,j++)G[j]=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;return G}
 /* Escaneo con la cámara (en vivo) o con una foto */
-const ZX_URL='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';let zxP=null,scanStream=null,scanT=null,scanZ=null;
+const ZX_URL='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';let zxP=null,scanStream=null,scanT=null,scanZ=null,SCAN_DEST='alc';
 const loadZx=()=>window.ZXing?Promise.resolve(window.ZXing):(zxP||(zxP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=ZX_URL;s.onload=()=>window.ZXing?res(window.ZXing):(zxP=null,rej(new Error('zx')));s.onerror=()=>{zxP=null;rej(new Error('zx'))};document.head.appendChild(s)})));
-function zxReader(Z){const h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,['CODE_128','CODE_39','CODE_93','ITF','EAN_13','EAN_8','CODABAR','UPC_A','QR_CODE'].map(f=>Z.BarcodeFormat[f]).filter(v=>v!=null));h.set(Z.DecodeHintType.TRY_HARDER,true);const r=new Z.MultiFormatReader();r.setHints(h);return r}
+function zxReader(Z){const h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,['CODE_128','CODE_39','CODE_93','ITF','EAN_13','EAN_8','CODABAR','UPC_A','QR_CODE',...(SCAN_DEST==='adm'?['PDF_417']:[])].map(f=>Z.BarcodeFormat[f]).filter(v=>v!=null));h.set(Z.DecodeHintType.TRY_HARDER,true);const r=new Z.MultiFormatReader();r.setHints(h);return r}
 function zxCanvas(Z,r,c){try{const bb=new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)));return r.decodeWithState(bb).getText()}catch(e){try{r.reset()}catch(x){}return null}}
 function scanParar(){clearTimeout(scanT);scanT=null;if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}const v=$('scVideo');if(v)v.srcObject=null}
 function scanCerrar(){scanParar();$('ovScan').classList.add('hide')}
-function scanOk(txt){const t=String(txt||'').trim(),dig=t.replace(/\D/g,'');scanCerrar();try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}$('alcQ').value=dig||t;alcBuscar(dig||t)}
-async function scanAbrir(){let modo='';try{modo=localStorage.getItem('datum-scanfoto')||''}catch(e){}
+function scanOk(txt){const t=String(txt||'').trim(),dig=t.replace(/\D/g,'');scanCerrar();if(SCAN_DEST==='adm'){admScanOk(t);return}try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}$('alcQ').value=dig||t;alcBuscar(dig||t)}
+async function scanAbrir(dest){SCAN_DEST=dest==='adm'?'adm':'alc';$('scTit').textContent=SCAN_DEST==='adm'?'Escanear credencial o DNI':'Escanear credencial';let modo='';try{modo=localStorage.getItem('datum-scanfoto')||''}catch(e){}
   if(modo==='1'){$('alcFoto').value='';$('alcFoto').click();return}
   $('ovScan').classList.remove('hide');$('scMsg').textContent='Abriendo la cámara…';$('scFallback').classList.add('hide');$('scVideoW').classList.remove('hide');
   try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('sin cámara');
     scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
-    const v=$('scVideo');v.setAttribute('playsinline','');v.muted=true;v.srcObject=scanStream;await v.play();$('scMsg').textContent='Apunte al código de barras de la credencial (que quede dentro del recuadro verde)';
-    let bd=null;if('BarcodeDetector' in window){try{const fm=await BarcodeDetector.getSupportedFormats();const f=['code_128','code_39','code_93','itf','ean_13','ean_8','codabar','upc_a','qr_code'].filter(x=>fm.includes(x));if(f.length)bd=new BarcodeDetector({formats:f})}catch(e){}}
+    const v=$('scVideo');v.setAttribute('playsinline','');v.muted=true;v.srcObject=scanStream;await v.play();$('scMsg').textContent=SCAN_DEST==='adm'?'Apunte al código de barras de la credencial o del DNI (que quede dentro del recuadro verde)':'Apunte al código de barras de la credencial (que quede dentro del recuadro verde)';
+    let bd=null;if('BarcodeDetector' in window){try{const fm=await BarcodeDetector.getSupportedFormats();const f=['code_128','code_39','code_93','itf','ean_13','ean_8','codabar','upc_a','qr_code',...(SCAN_DEST==='adm'?['pdf417']:[])].filter(x=>fm.includes(x));if(f.length)bd=new BarcodeDetector({formats:f})}catch(e){}}
     let Z=null,R=null;if(!bd){try{Z=scanZ||(scanZ=await loadZx());R=zxReader(Z)}catch(e){Z=null}}
     const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
     const tick=async()=>{if(!scanStream)return;try{if(v.videoWidth){if(bd){const r=await bd.detect(v);if(r&&r[0]&&r[0].rawValue){scanOk(r[0].rawValue);return}}
@@ -3118,7 +3162,7 @@ async function scanFoto(file){if(!file)return;
     scanReintento()}
   catch(e){scanReintento()}}
 function scanReintento(){$('ovScan').classList.remove('hide');$('scVideoW').classList.add('hide');$('scMsg').innerHTML='<b>No se leyó el código.</b> Saque otra foto de más cerca, que se vea el código de barras completo.';try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}
-$('bAlcScan').onclick=scanAbrir;$('bAlcScan').addEventListener('contextmenu',e=>{e.preventDefault();try{localStorage.removeItem('datum-scanfoto')}catch(x){}});['bScClose','bScTec'].forEach(k=>$(k).onclick=()=>{scanCerrar();$('alcQ').focus()});
+$('bAlcScan').onclick=()=>scanAbrir('alc');$('bAlcScan').addEventListener('contextmenu',e=>{e.preventDefault();try{localStorage.removeItem('datum-scanfoto')}catch(x){}});['bScClose','bScTec'].forEach(k=>$(k).onclick=()=>{scanCerrar();if(SCAN_DEST==='adm'){if(k==='bScTec'){$('admCredW').classList.remove('hide');$('admCred').focus()}return}$('alcQ').focus()});
 $('bScFoto').onclick=()=>{$('ovScan').classList.add('hide');$('alcFoto').value='';$('alcFoto').click()};$('alcFoto').onchange=()=>scanFoto($('alcFoto').files[0]);
 function renderAlc(nav){const adm=ME?.rol==='adm';$('alcScanCard').classList.toggle('hide',adm||!(esTactil()||alcCfg().usb));alcPendUI();
   if(nav||!ALC.cargado){if(!$('alDesde').value){$('alDesde').value=hoy();$('alHasta').value=hoy()}alcCargar()}else alcRenderLista();if(!adm&&nav)setTimeout(()=>$('alcQ').focus(),80)}
@@ -3129,7 +3173,7 @@ function renderIniAlc(){const el=$('iniAlc');if(!el)return;if(!ME||ME.rol==='adm
   if(!ALC.cargado&&!ALC._ini){ALC._ini=1;if(!$('alDesde').value){$('alDesde').value=hoy();$('alHasta').value=hoy()}alcCargar().then(()=>{if(!$('v-inicio').classList.contains('hide'))renderInicio()}).catch(()=>{})}
   if(!(esTactil()||alcCfg().usb)){el.innerHTML='';return}
   const k=alcHoyK();el.innerHTML=`<div class="inicc"><div><b>Control de ingreso</b><p class="hint">${k?`Hoy ${k.total} · ${k.pos} positivo${k.pos===1?'':'s'} · ${k.sort} sorteado${k.sort===1?'':'s'}`:'Escanee la credencial en la entrada'}</p></div><button class="btn p" type="button" id="bIniScan">Escanear</button></div>`}
-document.addEventListener('click',e=>{if(e.target.closest('#bIniScan')){ALCDESDE='ini';location.hash='alcohol';scanAbrir()}});
+document.addEventListener('click',e=>{if(e.target.closest('#bIniScan')){ALCDESDE='ini';location.hash='alcohol';scanAbrir('alc')}});
 /* Configuración (administrador): sorteo, drogas, turnos y credenciales */
 function renderAlcCfg(){const c=alcCfg();if(!$('acSorteo'))return;$('acSorteo').checked=!!c.sorteo;$('acNum').value=c.num;$('acDen').value=c.den;$('acRep').value=c.noRep;$('acDrogas').value=(c.drogas||[]).join('\n');$('acUni').value=c.unidad||'g/L';$('acEq').value=c.equipo||'';$('acMail').value=c.mailPos||'';$('acMin').value=c.alertaMin||15;$('acUsb').checked=!!c.usb;
   const T=[...(c.turnos||[])];while(T.length<4)T.push({n:'',d:'',h:''});$('acTur').innerHTML=T.map((t,i)=>`<div class="actur"><input data-tn="${i}" value="${esc(t.n)}" placeholder="Nombre"><input type="time" data-td="${i}" value="${esc(t.d)}"><span>a</span><input type="time" data-th="${i}" value="${esc(t.h)}"></div>`).join('');acPct()}
@@ -3596,7 +3640,7 @@ input:focus,select:focus,textarea:focus{border-color:#0b6b62;outline:none;box-sh
 .pal{border-width:1.5px;border-left-width:5px!important;border-radius:8px}
 .msg{border-radius:8px}
 .dlg{border:1.5px solid #c5d6d4;border-radius:12px;background:#fff}
-.ov{background:rgba(8,40,38,.45);z-index:60}.nvb{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:700;background:#fdf0d5;color:#8a5a00;white-space:nowrap}.mcant{margin:4px 0;font-size:14.5px;line-height:1.45}.mcant .q{font-size:16px;color:var(--pri)}table.chkT td.q{font-size:20px;font-weight:800;text-align:center;color:var(--pri)}table.chkT tr.on td{background:#eaf6ef}table.chkT input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--pri)}table.chkT td{vertical-align:middle}#tempW .msg{margin-top:8px}.albor{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;padding:8px 10px;border:1.5px dashed var(--line);border-radius:10px;font-size:14px}.albor label{display:flex;gap:8px;align-items:center;cursor:pointer;margin:0;font-weight:600}.albor input[type=checkbox]{width:18px!important;height:18px!important;min-height:0!important;padding:0!important;flex:none;margin:0}.altab tr.alsel td{background:#fdecef}.altab input[type=checkbox]{width:18px;height:18px}#ovPl{z-index:61!important}#ovPlM{z-index:62!important}#svToast{z-index:70}
+.ov{background:rgba(8,40,38,.45);z-index:60}.falta{background:#fffaf0!important;border-color:#e6b45a!important}.srcb{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:middle}.srcb.c{background:#e1f0ee;color:#0f5d54}.srcb.p{background:#e6eefc;color:#1d4ed8}.nvb{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:700;background:#fdf0d5;color:#8a5a00;white-space:nowrap}.mcant{margin:4px 0;font-size:14.5px;line-height:1.45}.mcant .q{font-size:16px;color:var(--pri)}table.chkT td.q{font-size:20px;font-weight:800;text-align:center;color:var(--pri)}table.chkT tr.on td{background:#eaf6ef}table.chkT input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--pri)}table.chkT td{vertical-align:middle}#tempW .msg{margin-top:8px}.albor{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;padding:8px 10px;border:1.5px dashed var(--line);border-radius:10px;font-size:14px}.albor label{display:flex;gap:8px;align-items:center;cursor:pointer;margin:0;font-weight:600}.albor input[type=checkbox]{width:18px!important;height:18px!important;min-height:0!important;padding:0!important;flex:none;margin:0}.altab tr.alsel td{background:#fdecef}.altab input[type=checkbox]{width:18px;height:18px}#ovPl{z-index:61!important}#ovPlM{z-index:62!important}#svToast{z-index:70}
 table th{background:#f6f9f9}
 .stk-t,#prTable table,#stCtl table,#stAdmTbl table,#pedList table,#grRows table{border:1.5px solid #c5d6d4;border-radius:8px;border-collapse:separate;border-spacing:0;overflow:hidden}
 .w{border:1.5px solid #c5d6d4!important;border-radius:10px!important;background:#fff}
