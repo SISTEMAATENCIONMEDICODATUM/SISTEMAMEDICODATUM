@@ -465,7 +465,7 @@ main{padding:22px 0 60px}
 <section id="v-alcohol" class="hide">
   <div class="card" id="alcScanCard">
     <div class="sec"><div><h2>Control de ingreso</h2><p class="hint" style="margin:4px 0 0">Escanee la credencial con la cámara, o escriba el N.º de credencial, el DNI o el apellido. En la computadora también sirve un lector de códigos USB.</p></div></div>
-    <div class="alq"><button class="albig p" id="bAlcScan" type="button">Escanear credencial</button><div class="alqi"><input id="alcQ" placeholder="N.º de credencial, DNI o apellido" autocomplete="off" enterkeyhint="search" aria-label="Credencial, DNI o apellido"><button class="btn" id="bAlcBus" type="button">Buscar</button></div></div>
+    <div class="alq"><button class="albig p" id="bAlcScan" type="button">Escanear credencial o DNI</button><div class="alqi"><input id="alcQ" placeholder="N.º de credencial, DNI o apellido" autocomplete="off" enterkeyhint="search" aria-label="Credencial, DNI o apellido"><button class="btn" id="bAlcBus" type="button">Buscar</button></div></div>
     <input type="file" id="alcFoto" accept="image/*" capture="environment" class="hide">
     <div id="alcMsg"></div>
     <div id="alcWk"></div>
@@ -1033,7 +1033,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.23</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.24</p>
   </div></div>
 </div>
 <style>
@@ -1299,7 +1299,7 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.23';
+const VER_CLI='4.24';
 /* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, correos, usuarios, mails y textos de plantillas) */
 const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
 const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
@@ -2876,6 +2876,12 @@ function credSync(v,force){if(!TK||ME?.rol==='adm'&&!force&&$('v-alcohol').class
 const credW=r=>({cred:r[0],dni:r[1],nom:r[2],empresa:r[3],sector:r[4],hab:r[5],vence:r[7]});
 function alcUlt(w){const k=credN(w.cred);return ALC.L.find(a=>!a.anulado&&((k&&credN(a.cred)===k)||(w.dni&&a.dni===w.dni)))||null}
 /* Búsqueda e identificación */
+/* 4.24: testeo por DNI escaneado (para quien no tiene la credencial registrada) */
+async function alcPorDni(dn){if(CRED.v<0)await credSync(undefined,true);const r=CRED.bd.get(dn.dni);
+  if(r){$('alcMsg').innerHTML='';const w=credW(r);w.ult=alcUlt(w);alcSel(w);return}
+  flash('alcMsg','s','Buscando…');let pad=null,L=[];try{const x=await gs('alcBuscar',TK,dn.dni);L=(x.L||[]).filter(w=>String(w.dni||'').replace(/\D/g,'')===dn.dni);pad=x.pad}catch(e){}
+  $('alcMsg').innerHTML='';if(L.length){alcSel({...L[0]});return}
+  alcSel({cred:'',dni:dn.dni,nom:dn.nom,empresa:pad&&pad.empresa||'',sector:'',nuevo:true,porDni:true,deDni:true})}
 async function alcBuscar(q){q=String(q??$('alcQ').value).trim();if(!q){$('alcQ').focus();return}
   if(CRED.v<0&&CREDLD)await CREDLD;
   {const dig=q.replace(/[\s.]/g,''),L=/^\d+$/.test(dig)?[CRED.bc.get(credN(dig))||CRED.bd.get(dig)].filter(Boolean):(()=>{const n=nk(q);return CRED.rows.filter(r=>nk(r[2]+' '+r[3]).includes(n)).slice(0,15)})();
@@ -2889,7 +2895,7 @@ async function alcBuscar(q){q=String(q??$('alcQ').value).trim();if(!q){$('alcQ')
 function alcSel(w){ALC.sel=w;ALC.posArm=false;alcWkRender();try{$('alcWk').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
 function alcWkRender(){const w=ALC.sel;if(!w){$('alcWk').innerHTML='';return}
   const hab=nk(w.hab||''),noHab=hab==='no'||hab==='n'||hab==='inhabilitada',venc=w.vence&&padIso(w.vence)&&padIso(w.vence)<hoy();
-  const datos=w.nuevo?`<div class="alnew"><b>${w.porDni?'DNI encontrado en el padrón de personal':'Credencial no registrada'}</b><br><small>${w.porDni?'Escriba el N.º de credencial para unirla a este trabajador (opcional).':'Complete los datos una sola vez: la próxima vez se reconoce sola.'}</small>
+  const datos=w.nuevo?`<div class="alnew"><b>${w.deDni?'DNI escaneado · sin credencial registrada':w.porDni?'DNI encontrado en el padrón de personal':'Credencial no registrada'}</b><br><small>${w.porDni?'Escriba el N.º de credencial para unirla a este trabajador (opcional).':'Complete los datos una sola vez: la próxima vez se reconoce sola.'}</small>
       <div class="algrid"><div><label for="alnCred">N.º de credencial</label><input id="alnCred" inputmode="numeric" value="${esc(w.cred)}"></div><div><label for="alnDni">DNI</label><input id="alnDni" inputmode="numeric" value="${esc(w.dni)}"></div><div><label for="alnNom">Apellido y nombre *</label><input id="alnNom" value="${esc(w.nom)}"></div><div><label for="alnEmp">Empresa</label><input id="alnEmp" list="dlEmpresa" value="${esc(w.empresa)}"></div><div><label for="alnSec">Sector / área</label><input id="alnSec" value="${esc(w.sector)}"></div></div></div>`
     :`<div class="alwk">${noHab?'<div class="alwarn">Credencial NO habilitada</div>':venc?'<div class="alwarn">Credencial vencida</div>':'<span class="alok">Habilitada</span>'}<div class="alnom">${esc(w.nom||'—')}</div><div class="hint">Credencial ${esc(w.cred||'—')}${w.dni?' · DNI '+esc(w.dni):''}</div><div class="hint">${esc(w.empresa||'Sin empresa')}${w.sector?' · Sector: '+esc(w.sector):''}</div>${w.ult?`<div class="hint">Último control: ${esc(fmtF(w.ult.fecha))} ${esc(w.ult.hora)} · ${alcPill(w.ult.res)}</div>`:''}</div>`;
   const lim=new Date(Date.now()-30*864e5).toISOString().slice(0,10),na=[...S.at.values()].filter(a=>a.alcId&&a.estado==='finalizada'&&a.ex?.cond==='No apto'&&a.fecha>=lim&&((w.dni&&a.dni===w.dni)||(w.cred&&a.cred&&credN(a.cred)===credN(w.cred)))).sort((x,y)=>(y.fecha+y.hora).localeCompare(x.fecha+x.hora))[0];
@@ -3134,18 +3140,18 @@ function grisDe(c){const x=c.getContext('2d',{willReadFrequently:true}),d=x.getI
 /* Escaneo con la cámara (en vivo) o con una foto */
 const ZX_URL='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';let zxP=null,scanStream=null,scanT=null,scanZ=null,SCAN_DEST='alc';
 const loadZx=()=>window.ZXing?Promise.resolve(window.ZXing):(zxP||(zxP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=ZX_URL;s.onload=()=>window.ZXing?res(window.ZXing):(zxP=null,rej(new Error('zx')));s.onerror=()=>{zxP=null;rej(new Error('zx'))};document.head.appendChild(s)})));
-function zxReader(Z){const h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,['CODE_128','CODE_39','CODE_93','ITF','EAN_13','EAN_8','CODABAR','UPC_A','QR_CODE',...(SCAN_DEST==='adm'?['PDF_417']:[])].map(f=>Z.BarcodeFormat[f]).filter(v=>v!=null));h.set(Z.DecodeHintType.TRY_HARDER,true);const r=new Z.MultiFormatReader();r.setHints(h);return r}
+function zxReader(Z){const h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,['CODE_128','CODE_39','CODE_93','ITF','EAN_13','EAN_8','CODABAR','UPC_A','QR_CODE','PDF_417'].map(f=>Z.BarcodeFormat[f]).filter(v=>v!=null));h.set(Z.DecodeHintType.TRY_HARDER,true);const r=new Z.MultiFormatReader();r.setHints(h);return r}
 function zxCanvas(Z,r,c){try{const bb=new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)));return r.decodeWithState(bb).getText()}catch(e){try{r.reset()}catch(x){}return null}}
 function scanParar(){clearTimeout(scanT);scanT=null;if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}const v=$('scVideo');if(v)v.srcObject=null}
 function scanCerrar(){scanParar();$('ovScan').classList.add('hide')}
-function scanOk(txt){const t=String(txt||'').trim(),dig=t.replace(/\D/g,'');scanCerrar();if(SCAN_DEST==='adm'){admScanOk(t);return}try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}$('alcQ').value=dig||t;alcBuscar(dig||t)}
-async function scanAbrir(dest){SCAN_DEST=dest==='adm'?'adm':'alc';$('scTit').textContent=SCAN_DEST==='adm'?'Escanear credencial o DNI':'Escanear credencial';let modo='';try{modo=localStorage.getItem('datum-scanfoto')||''}catch(e){}
+function scanOk(txt){const t=String(txt||'').trim(),dig=t.replace(/\D/g,'');scanCerrar();if(SCAN_DEST==='adm'){admScanOk(t);return}try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}const dn=dniParse(t);if(dn){$('alcQ').value=dn.dni;alcPorDni(dn);return}$('alcQ').value=dig||t;alcBuscar(dig||t)}
+async function scanAbrir(dest){SCAN_DEST=dest==='adm'?'adm':'alc';$('scTit').textContent='Escanear credencial o DNI';let modo='';try{modo=localStorage.getItem('datum-scanfoto')||''}catch(e){}
   if(modo==='1'){$('alcFoto').value='';$('alcFoto').click();return}
   $('ovScan').classList.remove('hide');$('scMsg').textContent='Abriendo la cámara…';$('scFallback').classList.add('hide');$('scVideoW').classList.remove('hide');
   try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('sin cámara');
     scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
-    const v=$('scVideo');v.setAttribute('playsinline','');v.muted=true;v.srcObject=scanStream;await v.play();$('scMsg').textContent=SCAN_DEST==='adm'?'Apunte al código de barras de la credencial o del DNI (que quede dentro del recuadro verde)':'Apunte al código de barras de la credencial (que quede dentro del recuadro verde)';
-    let bd=null;if('BarcodeDetector' in window){try{const fm=await BarcodeDetector.getSupportedFormats();const f=['code_128','code_39','code_93','itf','ean_13','ean_8','codabar','upc_a','qr_code',...(SCAN_DEST==='adm'?['pdf417']:[])].filter(x=>fm.includes(x));if(f.length)bd=new BarcodeDetector({formats:f})}catch(e){}}
+    const v=$('scVideo');v.setAttribute('playsinline','');v.muted=true;v.srcObject=scanStream;await v.play();$('scMsg').textContent='Apunte al código de barras de la credencial o del DNI (que quede dentro del recuadro verde)';
+    let bd=null;if('BarcodeDetector' in window){try{const fm=await BarcodeDetector.getSupportedFormats();const f=['code_128','code_39','code_93','itf','ean_13','ean_8','codabar','upc_a','qr_code','pdf417'].filter(x=>fm.includes(x));if(f.length)bd=new BarcodeDetector({formats:f})}catch(e){}}
     let Z=null,R=null;if(!bd){try{Z=scanZ||(scanZ=await loadZx());R=zxReader(Z)}catch(e){Z=null}}
     const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
     const tick=async()=>{if(!scanStream)return;try{if(v.videoWidth){if(bd){const r=await bd.detect(v);if(r&&r[0]&&r[0].rawValue){scanOk(r[0].rawValue);return}}
@@ -3172,7 +3178,7 @@ function alcHoyK(){if(!ALC.cargado)return null;const H=hoy(),L=ALC.L.filter(x=>x
 function renderIniAlc(){const el=$('iniAlc');if(!el)return;if(!ME||ME.rol==='adm'){el.innerHTML='';return}
   if(!ALC.cargado&&!ALC._ini){ALC._ini=1;if(!$('alDesde').value){$('alDesde').value=hoy();$('alHasta').value=hoy()}alcCargar().then(()=>{if(!$('v-inicio').classList.contains('hide'))renderInicio()}).catch(()=>{})}
   if(!(esTactil()||alcCfg().usb)){el.innerHTML='';return}
-  const k=alcHoyK();el.innerHTML=`<div class="inicc"><div><b>Control de ingreso</b><p class="hint">${k?`Hoy ${k.total} · ${k.pos} positivo${k.pos===1?'':'s'} · ${k.sort} sorteado${k.sort===1?'':'s'}`:'Escanee la credencial en la entrada'}</p></div><button class="btn p" type="button" id="bIniScan">Escanear</button></div>`}
+  const k=alcHoyK();el.innerHTML=`<div class="inicc"><div><b>Control de ingreso</b><p class="hint">${k?`Hoy ${k.total} · ${k.pos} positivo${k.pos===1?'':'s'} · ${k.sort} sorteado${k.sort===1?'':'s'}`:'Escanee la credencial o el DNI en la entrada'}</p></div><button class="btn p" type="button" id="bIniScan">Escanear</button></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('#bIniScan')){ALCDESDE='ini';location.hash='alcohol';scanAbrir('alc')}});
 /* Configuración (administrador): sorteo, drogas, turnos y credenciales */
 function renderAlcCfg(){const c=alcCfg();if(!$('acSorteo'))return;$('acSorteo').checked=!!c.sorteo;$('acNum').value=c.num;$('acDen').value=c.den;$('acRep').value=c.noRep;$('acDrogas').value=(c.drogas||[]).join('\n');$('acUni').value=c.unidad||'g/L';$('acEq').value=c.equipo||'';$('acMail').value=c.mailPos||'';$('acMin').value=c.alertaMin||15;$('acUsb').checked=!!c.usb;
