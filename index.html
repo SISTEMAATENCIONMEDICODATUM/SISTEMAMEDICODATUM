@@ -885,12 +885,10 @@ main{padding:22px 0 60px}
   <h3 style="font-size:15px;margin:16px 0 6px">Últimos movimientos</h3><div id="siMov" class="hint">Cargando…</div>
 </div></div>
 <div class="ov hide" id="ovGym"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="gyTit" style="max-width:860px">
-  <div class="sec"><div><h2 id="gyTit">Autorización uso de gimnasio</h2><p class="hint" style="margin:4px 0 0">Con el DNI o la credencial se completan solos los datos de una persona ya registrada.</p></div><button class="btn" id="bGyClose" type="button" aria-label="Cerrar">✕</button></div>
+  <div class="sec"><div><h2 id="gyTit">Autorización uso de gimnasio</h2><p class="hint" style="margin:4px 0 0">Escriba el DNI: si la persona ya está registrada, se completan solos sus datos. Si es nueva, complete el resto.</p></div><button class="btn" id="bGyClose" type="button" aria-label="Cerrar">✕</button></div>
   <div id="gyFMsg"></div>
-  <h3 class="gyH">Buscar operario</h3>
-  <div class="row" style="align-items:end"><div style="flex:none"><button class="btn p hide" id="bGyScan" type="button">Escanear credencial o DNI</button></div><div><label for="gyDni">DNI</label><input id="gyDni" inputmode="numeric" autocomplete="off" placeholder="Solo números"></div><div style="flex:none"><button class="btn" id="bGyBus" type="button">Buscar</button></div></div>
-  <h3 class="gyH">Datos del operario</h3>
-  <div class="row"><div style="flex:2"><label for="gyNom">Nombres y apellido</label><input id="gyNom" autocomplete="off"></div><div><label for="gyCod">Código (automático)</label><input id="gyCod" readonly></div></div>
+  <div class="sec" style="margin:14px 0 6px;align-items:center"><h3 class="gyH" style="margin:0">Datos del operario</h3><button class="btn p hide" id="bGyScan" type="button">Escanear credencial o DNI</button></div>
+  <div class="row" style="align-items:end"><div><label for="gyDni">DNI</label><div style="display:flex;gap:6px"><input id="gyDni" inputmode="numeric" autocomplete="off" placeholder="Solo números" style="flex:1;min-width:0"><button class="btn" id="bGyBus" style="flex:none" type="button" title="Buscar si ya está registrado">Buscar</button></div></div><div style="flex:2"><label for="gyNom">Nombres y apellido</label><input id="gyNom" autocomplete="off"></div><div><label for="gyCod">Código (automático)</label><input id="gyCod" readonly></div></div>
   <div class="row"><div><label for="gyNac">Fecha de nacimiento</label><input id="gyNac" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off"></div><div><label for="gyEdad">Edad (automática)</label><input id="gyEdad" readonly></div><div><label for="gyTel">Teléfono</label><input id="gyTel" inputmode="tel" autocomplete="off"></div></div>
   <div class="row"><div><label for="gyOs">Obra social</label><input id="gyOs" list="dlGyOs" autocomplete="off"></div><div><label for="gyEmp">Empresa</label><input id="gyEmp" list="dlEmpresa" autocomplete="off"></div><div><label for="gyPue">Función / puesto</label><input id="gyPue" autocomplete="off"></div></div>
   <div class="row"><div><label for="gyTal">Talla (m)</label><input id="gyTal" inputmode="decimal" placeholder="1.75" autocomplete="off"></div><div><label for="gyPes">Peso (kg)</label><input id="gyPes" inputmode="decimal" autocomplete="off"></div><div><label for="gyImc">IMC (automático)</label><input id="gyImc" readonly></div></div>
@@ -1097,7 +1095,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.31</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.32</p>
   </div></div>
 </div>
 <style>
@@ -1364,7 +1362,7 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.31';
+const VER_CLI='4.32';
 /* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, correos, usuarios, mails y textos de plantillas) */
 const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
 const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
@@ -1519,8 +1517,16 @@ $('pDni').oninput=()=>{
     if(p0){const dif=q?Object.keys(PAD_DIF).filter(k=>q[k]&&lim[k]&&nk(q[k])!==nk(lim[k])).map(k=>`${PAD_DIF[k]} <b>${esc(q[k])}</b>`):[];
       $('dniMsg').innerHTML=`<div class="found">Operario registrado · ${L.length} atención(es) previa(s).${q?' Está en el padrón.':''}</div>${dif.length?`<div class="found pad">En el padrón figura: ${dif.join(' · ')}. Corrija si hace falta.</div>`:''}`}
     else $('dniMsg').innerHTML=`<div class="found"><b>Operario del padrón</b>${q.empresa?' · '+esc(q.empresa):''} · primera atención en el sistema. Revise que los datos sean correctos.</div>`}
-  else $('dniMsg').innerHTML='';
+  else{$('dniMsg').innerHTML='';gymAdmBuscar(v)}
 };
+/* 4.32: si el DNI no está en SiGUS ni en el padrón, se buscan sus datos en la planilla del gimnasio */
+const GYADM=new Map();let gyAdmT=null;
+function gymAdmBuscar(v){clearTimeout(gyAdmT);if(!ME||(ME.rol!=='med'&&ME.rol!=='enf')||!/^\d{7,8}$/.test(v)||!navigator.onLine)return;
+  gyAdmT=setTimeout(async()=>{let r=GYADM.get(v);if(r===undefined){try{r=await gs('gymAdmDatos',TK,v)}catch(e){r=null}GYADM.set(v,r)}
+    if(!r||$('pDni').value!==v)return;const put=(id,val)=>{if(val&&!$(id).value){$(id).value=val;admSrc(id,'gimnasio','c');return true}return false};
+    put('pNom',r.nom);if(r.fnac&&!$('pFnac').value){$('pFnac').value=r.fnac;const f=r.fnac.split('-');if($('pFnacT'))$('pFnacT').value=`${f[2]}/${f[1]}/${f[0]}`;updEdad();admSrc($('pFnacT')?'pFnacT':'pFnac','gimnasio','c')}
+    put('pTel',r.tel);if(put('pEmpresa',r.empresa))syncEmpSel();put('pFuncion',r.funcion);if(r.os&&!getSel('pOs','pOsO'))setSel('pOs','pOsO',r.os,OS);
+    $('dniMsg').innerHTML=`<div class="found"><b>Datos tomados de la planilla del gimnasio</b>${r.empresa?' · '+esc(r.empresa):''} · primera atención en el sistema. Revise que sean correctos.</div>`},500)}
 /* Alertas por signos vitales. TA según la tabla de categorías (PA normal / limítrofe / HTA nivel 1 y 2 / sistólica aislada);
    temperatura según rangos orientativos en adultos. Nivel 1 = atención (amarillo), nivel 2 = alerta (rojo). */
 function svAlertas(sv){sv=sv||{};const L=[],add=(t,n)=>L.push({t,n});
