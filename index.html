@@ -1095,7 +1095,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.32</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.33</p>
   </div></div>
 </div>
 <style>
@@ -1362,7 +1362,7 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.32';
+const VER_CLI='4.33';
 /* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, correos, usuarios, mails y textos de plantillas) */
 const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
 const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
@@ -1800,11 +1800,14 @@ const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','di
 const diaCorto=f=>{const p=pd(f);return p.d+'-'+MES[p.m-1]};
 const dxPlan=a=>{const r=regOf(a);if(r==='emp')return ['EMP',a.ex?.tipo,a.ex?.cond].filter(Boolean).join(' – ');if(r==='gym')return a.gym?.v2?[a.gym.dx,a.gym.codigo].filter(Boolean).join(' – '):[a.gym?.dx,a.gym?.apto?'Apto físico: '+a.gym.apto:''].filter(Boolean).join(' – ')||'Apto físico gimnasio';return a.dx||a.motivo||''};
 const tratPlan=a=>{const r=regOf(a);if(r==='emp')return [...exTxt(a.ex),...(a.insumos||[]).map(x=>[x.cant,x.n,x.p].filter(Boolean).join(' '))].join(' + ');const m=(a.meds||[]).map(x=>[x.n,x.dosis,x.via,x.cant&&'×'+x.cant].filter(Boolean).join(' '));if(a.trat)m.push(a.trat);(a.insumos||[]).forEach(x=>m.push([x.cant,x.n,x.p].filter(Boolean).join(' ')));return m.join(' + ')};
-function renderRegistros(){
+/* 4.33: el filtro de unidades se arma con todas las unidades de la lista (y las que aparecen en las atenciones), no con la lista inicial */
+function buildRFilU(){const el=$('rFilU');if(!el)return;const sel=radio('rfu')||'',U=[...new Set([...UNIDADES,...[...S.at.values()].map(a=>a.unidad).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+  const k=U.join('|');if(el.dataset.k===k)return;el.dataset.k=k;el.innerHTML=['',...U].map(u=>`<label><input type="radio" name="rfu" value="${esc(u)}"${u===(U.includes(sel)?sel:'')?' checked':''}>${esc(u||'Todas')}</label>`).join('');el.querySelectorAll('input').forEach(r=>r.addEventListener('change',renderRegistros))}
+function renderRegistros(){buildRFilU();
   const L=filtrar('r','medica').reverse();
   $('rTable').innerHTML=L.length?`<div class="plan"><table class="stack"><thead><tr><th>Día</th><th>Nombre y Apellido</th><th>Empresa</th><th>Diagnóstico Presuntivo</th><th>Tratamiento e Insumos</th><th>Nombre y apellido del Médico</th></tr></thead><tbody>${L.map(a=>`<tr data-v="${esc(a.id)}" tabindex="0" title="Ver detalle"><td class="n" style="text-transform:none">${diaCorto(a.fecha)}</td><td>${esc(a.nom)}</td><td>${esc(a.empresa||'')}</td><td>${esc(dxPlan(a))}</td><td>${esc(tratPlan(a))}</td><td class="c">${esc(a.mnom||a.enom||'')}</td></tr>`).join('')}</tbody></table></div><p class="hint" style="margin-top:8px">Toque una fila para ver el detalle, descargar el PDF o editar.</p>`:'<div class="empty">No hay atenciones con estos filtros.</div>';
 }
-['rDesde','rHasta'].forEach(k=>$(k).onchange=renderRegistros);$('rFilU').innerHTML=['',...UNIDADES].map(u=>`<label><input type="radio" name="rfu" value="${esc(u)}"${u?'':' checked'}>${esc(u||'Todas')}</label>`).join('');
+['rDesde','rHasta'].forEach(k=>$(k).onchange=renderRegistros);buildRFilU();
 $('rFilL').innerHTML=['',...LUGARES].map(u=>`<label><input type="radio" name="rfl" value="${esc(u)}"${u?'':' checked'}>${esc(u||'Todos')}</label>`).join('');
 document.querySelectorAll('input[name=rfu],input[name=rfl]').forEach(r=>r.addEventListener('change',renderRegistros));$('rQ').oninput=renderRegistros;
 function renderTotal(){
