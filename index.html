@@ -223,7 +223,7 @@ main{padding:22px 0 60px}
       </div>
     </div>
     <div class="col">
-      <div class="card">
+      <div class="card noEmp">
         <h2 style="margin-bottom:12px">Consulta</h2>
         <div class="f"><label for="aMotivo">Motivo de consulta</label><input id="aMotivo"></div>
       </div>
@@ -232,9 +232,9 @@ main{padding:22px 0 60px}
         <div class="row">
           <div><label for="sTa">TA (mmHg)</label><input id="sTa" placeholder="120/80" inputmode="numeric" maxlength="7"></div>
           <div><label for="sFc">FC (lpm)</label><input id="sFc" type="number" min="0" inputmode="numeric"></div>
-          <div><label for="sFr">FR (rpm)</label><input id="sFr" type="number" min="0" inputmode="numeric"></div>
-          <div><label for="sTemp">Temperatura</label><div class="uw"><input id="sTemp" inputmode="decimal" maxlength="4" autocomplete="off" placeholder="367 = 36.7"><span class="un">°C</span></div></div>
           <div><label for="sSat">SatO₂</label><div class="uw"><input id="sSat" inputmode="numeric" maxlength="3" autocomplete="off"><span class="un">%</span></div></div>
+          <div><label for="sTemp">Temperatura</label><div class="uw"><input id="sTemp" inputmode="decimal" maxlength="4" autocomplete="off" placeholder="367 = 36.7"><span class="un">°C</span></div></div>
+          <div><label for="sFr">FR (rpm)</label><input id="sFr" type="number" min="0" inputmode="numeric"></div>
           <div><label for="sHgt">Glucemia</label><div class="uw"><input id="sHgt" inputmode="numeric" maxlength="3" autocomplete="off"><span class="un">mg/dL</span></div></div>
         </div>
         <div class="row gymOnly hide" style="margin-top:12px">
@@ -269,7 +269,7 @@ main{padding:22px 0 60px}
       </div>
       <div class="card regEmp hide">
         <h2 style="margin-bottom:12px">EMP · Tipo de examen</h2>
-        <div class="seg" id="gEx"><label><input type="radio" name="ex" value="Trabajo en altura">Trabajo en altura</label><label><input type="radio" name="ex" value="Espacios confinados">Espacios confinados</label><label><input type="radio" name="ex" value="Control de drogas en saliva">Control de drogas en saliva</label><label><input type="radio" name="ex" value="Control de alcohol en aire expirado">Control de alcohol en aire expirado</label><label><input type="radio" name="ex" value="Control de drogas en saliva y alcohol en aire expirado">Control de drogas en saliva y alcohol en aire expirado</label><label><input type="radio" name="ex" value="Otros">Otros</label></div>
+        <p class="hint" style="margin:-6px 0 8px">Se pueden marcar varios.</p><div class="seg" id="gEx" style="flex-wrap:wrap"><label><input type="checkbox" name="ex" value="Trabajo en altura">Trabajo en altura</label><label><input type="checkbox" name="ex" value="Espacios confinados">Espacios confinados</label><label><input type="checkbox" name="ex" value="Operador de maquinaria pesada">Operador de maquinaria pesada</label><label><input type="checkbox" name="ex" value="Tareas críticas">Tareas críticas</label><label><input type="checkbox" name="ex" value="Control de drogas en saliva">Control de drogas en saliva</label><label><input type="checkbox" name="ex" value="Control de alcohol en aire expirado">Control de alcohol en aire expirado</label><label><input type="checkbox" name="ex" value="Control de drogas en saliva y alcohol en aire expirado">Control de drogas en saliva y alcohol en aire expirado</label><label><input type="checkbox" name="ex" value="Otros">Otros</label></div>
         <input id="exOtro" class="hide" placeholder="Escribir tipo de examen" style="margin-top:10px">
         <div class="f exAlc hide" style="margin-top:14px"><label for="exAlc">Resultado de alcohol en aire expirado</label><div style="display:flex;gap:6px"><input id="exAlc" placeholder="Ej.: 0,00 g/L"><button class="btn" type="button" id="bEx0" style="flex:none">0,00</button><button class="btn" type="button" id="bExNo" style="flex:none">No se hizo</button></div></div>
         <div class="exDrog hide" style="margin-top:14px">
@@ -427,7 +427,7 @@ main{padding:22px 0 60px}
 
 <section id="v-total" class="hide">
   <div class="card">
-    <div class="sec"><div><h2>Registro diario</h2><p class="hint" style="margin:4px 0 0">Atenciones médicas, EMP y autorizaciones de gimnasio.</p></div><button class="btn p" id="bCsv" type="button">Exportar CSV completo</button></div>
+    <div class="sec"><div><h2>Registro diario</h2><p class="hint" style="margin:4px 0 0">Atenciones médicas, EMP y autorizaciones de gimnasio.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn p" id="bGenPdf" type="button">Generar PDF</button><button class="btn p" id="bCsv" type="button">Exportar CSV completo</button></div></div>
     <div class="filt">
       <div><label for="xDesde">Desde</label><input type="date" id="xDesde"></div>
       <div><label for="xHasta">Hasta</label><input type="date" id="xHasta"></div>
@@ -896,6 +896,35 @@ main{padding:22px 0 60px}
 </div></div>
 <div class="ov hide" id="ovAdjV"><div class="dlg" role="dialog" aria-modal="true" style="max-width:980px"><div class="sec"><h2 id="adjVTit">Adjunto</h2><button class="btn" id="bAdjVClose" type="button" aria-label="Cerrar">✕</button></div><img id="adjVImg" alt="" style="max-width:100%;max-height:75vh;display:block;margin:0 auto;border-radius:8px"></div></div>
 <div class="ov hide" id="ovAdjR"><div class="dlg" role="dialog" aria-modal="true" style="max-width:760px"><div class="sec"><h2 id="adjRTit">Adjuntos</h2><button class="btn" id="bAdjRClose" type="button" aria-label="Cerrar">✕</button></div><p class="hint" style="margin:0 0 8px">Para lo que llega después: la hoja de derivación firmada, el resultado de un estudio, un consentimiento.</p><div id="adjRBox"></div><div id="adjRMsg"></div></div></div>
+<div class="ov hide" id="ovPla"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="plaTit" style="max-width:980px;width:96vw">
+  <div class="sec"><h2 id="plaTit">Generar PDF</h2><button class="btn" id="bPlaClose" type="button" aria-label="Cerrar">✕</button></div>
+  <div id="plaP1">
+    <div class="row"><div><label for="plaDia">Día</label><input type="date" id="plaDia"></div><div><label for="plaUni">Unidad</label><select id="plaUni"></select></div></div>
+    <div class="plaOpts" style="margin-top:12px">
+      <label class="plaO"><input type="radio" name="plat" value="med"><span><b>Atención médica</b> · <small id="plaN_med"></small><br><small>Registro de atenciones del día (el mismo PDF de siempre).</small></span></label>
+      <label class="plaO"><input type="radio" name="plat" value="trab"><span><b>EMP · Trabajos</b> · <small id="plaN_trab"></small><br><small>Altura, espacios confinados, maquinaria pesada, tareas críticas → «Registro de atenciones para controles preventivos».</small></span></label>
+      <label class="plaO"><input type="radio" name="plat" value="sust"><span><b>EMP · Sustancias y alcohol</b> · <small id="plaN_sust"></small><br><small>Drogas en saliva y/o alcohol en aire expirado → «Control preventivo de alcohol / sustancias psicoactivas». Si ese día solo hubo alcohol: «Control preventivo de alcohol en aire expirado».</small></span></label>
+    </div>
+    <div id="plaSer" class="card hide" style="margin-top:10px;padding:12px"><b>Datos que se escriben (salen tal cual en la planilla)</b>
+      <div class="row" style="margin-top:8px"><div><label for="plaAlc">Alcoholtest serie N°</label><input id="plaAlc" placeholder="Ej.: ARMN-0534"></div><div><label for="plaSot">Sotoxa serie N°</label><input id="plaSot" placeholder="Ej.: 10009113"></div></div>
+      <div class="f" style="margin-top:8px"><label for="plaNota">Nota (opcional)</label><input id="plaNota" placeholder="Ej.: Elección aleatoria"></div></div>
+    <div id="plaMsg"></div>
+    <div class="acts"><button class="btn" id="bPlaCancel" type="button">Cancelar</button><button class="btn p" id="bPlaGen" type="button">Generar y ver</button></div>
+  </div>
+  <div id="plaP2" class="hide">
+    <p class="hint" id="plaTit2" style="margin:0 0 8px"></p>
+    <div id="plaPrev" style="max-height:62vh;overflow:auto;border-radius:10px;background:#525659"></div>
+    <div id="plaMsg2"></div>
+    <div class="acts"><button class="btn" id="bPlaVolver" type="button">Volver</button><button class="btn" id="bPlaBaja" type="button">Descargar PDF</button><button class="btn p" id="bPlaMail" type="button">Enviar por mail</button></div>
+  </div>
+  <div id="plaP3" class="hide">
+    <div class="f"><label for="plaTo">Para (uno o varios, separados por coma)</label><input id="plaTo" type="email" multiple placeholder="nombre@empresa.com"></div>
+    <div class="f" style="margin-top:8px"><label for="plaSub">Asunto</label><input id="plaSub"></div>
+    <div class="f" style="margin-top:8px"><label for="plaBody">Mensaje</label><textarea id="plaBody" rows="7"></textarea></div>
+    <div id="plaMsg3"></div>
+    <div class="acts"><button class="btn" id="bPlaVolver2" type="button">Volver a la vista previa</button><button class="btn p" id="bPlaEnv" type="button">Enviar</button></div>
+  </div>
+</div></div>
 <div class="ov hide" id="ovGym"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="gyTit" style="max-width:860px">
   <div class="sec"><div><h2 id="gyTit">Autorización uso de gimnasio</h2><p class="hint" style="margin:4px 0 0">Escriba el DNI: si la persona ya está registrada, se completan solos sus datos. Si es nueva, complete el resto.</p></div><button class="btn" id="bGyClose" type="button" aria-label="Cerrar">✕</button></div>
   <div id="gyFMsg"></div>
@@ -1108,7 +1137,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.34</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.35</p>
   </div></div>
 </div>
 <style>
@@ -1375,7 +1404,7 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.34';
+const VER_CLI='4.35';
 /* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, correos, usuarios, mails y textos de plantillas) */
 const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
 const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
@@ -1570,14 +1599,16 @@ const radio=n=>document.querySelector(`input[name=${n}]:checked`)?.value||'';
 const REGL={medica:'Atención médica',emp:'EMP',gym:'Autorización uso de gimnasio'};
 const regOf=a=>a.reg||'medica';
 const reg=()=>radio('reg')||'medica';
-const exTipo=()=>radio('ex')==='Otros'?$('exOtro').value.trim():radio('ex');
+const exChk=()=>[...document.querySelectorAll('input[name=ex]:checked')].map(r=>r.value);
+const exTipos=()=>exChk().flatMap(t=>t==='Otros'?($('exOtro').value.trim()?[$('exOtro').value.trim()]:[]):[t]);
+const exTipo=()=>exTipos().join(' + ');
 const hasAlc=t=>/alcohol/i.test(t||''),hasDrog=t=>/droga/i.test(t||'');
 function applyReg(){const r=reg();
   document.querySelectorAll('.regMed').forEach(e=>e.classList.toggle('hide',r!=='medica'));document.querySelectorAll('.regEmp').forEach(e=>e.classList.toggle('hide',r!=='emp'));document.querySelectorAll('.regGym').forEach(e=>e.classList.toggle('hide',r!=='gym'));
-  document.querySelectorAll('.gymOnly').forEach(e=>e.classList.toggle('hide',r!=='gym'));$('fTipo').classList.toggle('hide',r!=='medica');$('cSml').classList.toggle('hide',r==='emp');
+  document.querySelectorAll('.gymOnly').forEach(e=>e.classList.toggle('hide',r!=='gym'));document.querySelectorAll('.noEmp').forEach(e=>e.classList.toggle('hide',r==='emp'));$('fTipo').classList.toggle('hide',r!=='medica');$('cSml').classList.toggle('hide',r==='emp');
   $('obsT').firstChild.textContent=r==='medica'?'Epicrisis / observaciones':'Observaciones';$('aObs').placeholder=r==='medica'?'Resumen de la atención, evolución, indicaciones al alta, pautas de alarma…':'';$('st2T').textContent=r==='emp'?'EMP':r==='gym'?'Apto físico · gimnasio':'Consulta médica';$('bFinal').textContent=curAt&&curAt.estado&&curAt.estado!=='espera'?'Guardar cambios':'Cargar atención';applyEx()}
-function applyEx(){const x=radio('ex'),t=exTipo();$('exOtro').classList.toggle('hide',x!=='Otros');
-  document.querySelector('.exAlc').classList.toggle('hide',!(hasAlc(x)||(x==='Otros'&&hasAlc(t))));document.querySelector('.exDrog').classList.toggle('hide',!(hasDrog(x)||(x==='Otros'&&hasDrog(t))));
+function applyEx(){const t=exTipo();$('exOtro').classList.toggle('hide',!exChk().includes('Otros'));
+  document.querySelector('.exAlc').classList.toggle('hide',!hasAlc(t));document.querySelector('.exDrog').classList.toggle('hide',!hasDrog(t));
   document.querySelector('.drogPos').classList.toggle('hide',radio('drog')!=='Positivo');document.querySelector('.orinaPos').classList.toggle('hide',radio('orina')!=='Positivo');
   document.querySelector('.preex').classList.toggle('hide',radio('cond')!=='Apto con preexistencias');document.querySelector('.gRestr').classList.toggle('hide',radio('gapto')!=='Apto con restricciones')}
 document.querySelectorAll('input[name=reg]').forEach(r=>r.addEventListener('change',applyReg));{const g=$('gReg'),f=g&&(g.closest('.f')||g.parentElement);if(f)f.classList.add('hide')}
@@ -1666,7 +1697,7 @@ function loadAt(a){setTimeout(()=>{adjRender('at');adjPre(ADJ).then(()=>adjRende
   $('mNom').value=a.mnom||'';$('mMat').value=a.mmat||'';$('eNom').value=a.enom||'';$('eMat').value=a.emat||'';$('aObs').value=a.obs||'';
   setRadio('reg',regOf(a));$('sPeso').value=s.peso||'';$('sTalla').value=s.talla||'';
   const x=a.ex||{};const EXO=['Trabajo en altura','Espacios confinados','Control de drogas en saliva','Control de alcohol en aire expirado','Control de drogas en saliva y alcohol en aire expirado'];
-  if(x.tipo){if(EXO.includes(x.tipo))setRadio('ex',x.tipo);else{setRadio('ex','Otros');$('exOtro').value=x.tipo}}
+  exSet(exList(x));
   $('exAlc').value=x.alc||'';exPanelRender(x.panel||[]);setRadio('drog',x.drog||'');$('exDrogCual').value=x.drogCual||'';setRadio('orina',x.orina||'');$('exOrinaCual').value=x.orinaCual||'';setRadio('cond',x.cond||'');$('exPreex').value=x.preex||'';
   const gy=a.gym||{};$('gDx').value=gy.dx||'';setRadio('gapto',gy.apto||'');$('gRestr').value=gy.restr||'';applyReg();updImc();
   const g=guardia();if(!a.mnom){$('mNom').value=g.mnom;$('mMat').value=g.mmat}if(!a.enom){$('eNom').value=g.enom;$('eMat').value=g.emat}
@@ -1686,7 +1717,7 @@ function collect0(){
     motivo,evento:v('aEvento'),sv:{ta:v('sTa'),fc:v('sFc'),fr:v('sFr'),temp:v('sTemp'),sat:v('sSat'),hgt:v('sHgt'),peso:v('sPeso'),talla:v('sTalla'),imc:imcVal(v('sPeso'),v('sTalla'))},
     anam:v('aAnam'),examen:v('aExamen'),dx:v('aDx'),riesgo:radio('riesgo'),trat:v('aTrat'),meds:medSel.map(m=>({n:m.n,p:m.p||'',dosis:(m.dosis||'').trim(),cant:String(m.cant??'').trim(),via:m.via||''})),baja:radio('baja'),deriv:v('aDeriv'),
     mnom:v('mNom'),mmat:v('mMat'),enom:v('eNom'),emat:v('eMat'),obs:v('aObs')};
-  if(r==='emp'){const A=hasAlc(et),D=hasDrog(et);o.ex={tipo:et,alc:A?v('exAlc'):'',drog:D?radio('drog'):'',drogCual:D&&radio('drog')==='Positivo'?v('exDrogCual'):'',orina:D?radio('orina'):'',orinaCual:D&&radio('orina')==='Positivo'?v('exOrinaCual'):'',panel:D?exPanel().filter(x=>x.r):[],cond:radio('cond'),preex:radio('cond')==='Apto con preexistencias'?v('exPreex'):''}}
+  if(r==='emp'){const A=hasAlc(et),D=hasDrog(et);if(!(curAt&&curAt.alcId&&curAt.motivo))o.motivo=empMotivo(exTipos());o.ex={tipo:et,tipos:exTipos(),alc:A?v('exAlc'):'',drog:D?radio('drog'):'',drogCual:D&&radio('drog')==='Positivo'?v('exDrogCual'):'',orina:D?radio('orina'):'',orinaCual:D&&radio('orina')==='Positivo'?v('exOrinaCual'):'',panel:D?exPanel().filter(x=>x.r):[],cond:radio('cond'),preex:radio('cond')==='Apto con preexistencias'?v('exPreex'):''}}
   if(r==='gym')o.gym={dx:v('gDx'),apto:radio('gapto'),restr:radio('gapto')==='Apto con restricciones'?v('gRestr'):''};
   if(r!=='medica'){o.tipo='';o.anam='';o.examen='';o.dx='';o.riesgo='';o.trat='';o.meds=[];o.baja='';o.deriv=''}
   return o;
@@ -2072,8 +2103,8 @@ function pdfAtencion0(P,a,conHist){
   {const w0=W-6,bx=[];if(r==='medica'||a.evento)bx.push(['Descripción del evento',a.evento]);if(r==='medica'){bx.push(['Anamnesis (Cuadro clínico)',a.anam]);bx.push(['Examen físico',a.examen])}
     if(gy.v2){const ef=[{l:'Peso',v:s.peso,unit:'kg'},{l:'Talla',v:s.talla,unit:'cm'},{l:'IMC',v:s.imc,unit:'kg/m²'}].map(i=>({...i,c:1,big:1})),he=tilesPrep(ef,w0);
       card('Evaluación clínica',6+5+he,y=>{font('normal',9);tc(C.mute);d.text('Motivo de consulta',M+3,y+3.4);const lw=d.getTextWidth('Motivo de consulta  ');font('bold',10);tc(C.ink);d.text(vv(a.motivo),M+3+lw,y+3.4);font('normal',8);tc(C.mute);d.text('Examen físico',M+3,y+9.4);tilesDraw(ef,M+3,y+11,he)})}
-    else{const h=6+bx.reduce((t,[,v])=>t+tboxH(v,w0),0);
-    card('Evaluación clínica',h,y=>{font('normal',9);tc(C.mute);d.text('Motivo de consulta',M+3,y+3.4);const lw=d.getTextWidth('Motivo de consulta  ');font('bold',10);tc(C.ink);d.text(d.splitTextToSize(vv(a.motivo),W-6-lw)[0],M+3+lw,y+3.4);let yy=y+6;bx.forEach(([l,v])=>{yy+=tbox(l,v,yy,w0)})})}}
+    else{font('normal',9);const lw=d.getTextWidth('Motivo de consulta  ');font('bold',10);const mL=d.splitTextToSize(vv(a.motivo),W-6-lw),mh=(mL.length-1)*4.4;const h=6+mh+bx.reduce((t,[,v])=>t+tboxH(v,w0),0);
+    card('Evaluación clínica',h,y=>{font('normal',9);tc(C.mute);d.text('Motivo de consulta',M+3,y+3.4);font('bold',10);tc(C.ink);d.text(mL,M+3+lw,y+3.4);let yy=y+6+mh;bx.forEach(([l,v])=>{yy+=tbox(l,v,yy,w0)})})}}
   /* 6: diagnóstico / resultados */
   if(r==='medica'){const m=String(a.dx||'').match(/^([A-Z]\d{2}(?:\.\d+)?)\s*[-–]?\s*(.*)$/),code=m?m[1]:'',desc=m?m[2]:(a.dx||'—');font('bold',9.5);const L=d.splitTextToSize(vv(desc),W-6-(code?20:0));
     card('Diagnóstico presuntivo',Math.max(8,L.length*4.4+2),y=>{let xx=M+3;if(code){fc(C.teal);font('bold',10.5);const w=d.getTextWidth(code)+6;d.roundedRect(xx,y,w,8,1.4,1.4,'F');d.setTextColor(255,255,255);d.text(code,xx+3,y+5.6);xx+=w+4}font('bold',9.5);tc(C.ink);d.text(L,xx,y+5.4)})}
@@ -4226,6 +4257,102 @@ function pdfAtencion(P,a,ch){pdfAtencion0(P,a,ch);pdfAnexo(P,(a.adj||[]).filter(
 
 /* ===== 4.34: EMP con su propio botón, en una sola pantalla y sin pasar por la sala ===== */
 $('bEsEmp').onclick=()=>{location.hash='emp'};
+/* ===== 4.35: EMP con varios tipos de examen y motivo de consulta automático ===== */
+const EX_OPC=['Trabajo en altura','Espacios confinados','Operador de maquinaria pesada','Tareas críticas','Control de drogas en saliva','Control de alcohol en aire expirado','Control de drogas en saliva y alcohol en aire expirado'];
+const exList=x=>x?(Array.isArray(x.tipos)&&x.tipos.length?x.tipos:String(x.tipo||'').split(' + ').map(t=>t.trim()).filter(Boolean)):[];
+function exSet(L){L=L||[];document.querySelectorAll('input[name=ex]').forEach(r=>r.checked=false);const otros=[];L.forEach(t=>{const r=[...document.querySelectorAll('input[name=ex]')].find(z=>z.value===t);if(r)r.checked=true;else otros.push(t)});
+  if(otros.length){const o=document.querySelector('input[name=ex][value=Otros]');if(o)o.checked=true;$('exOtro').value=otros.join(', ')}else $('exOtro').value=''}
+function empMotivo(L){const P=[],has=f=>L.some(f);
+  if(L.includes('Trabajo en altura'))P.push('control para realización de trabajo en altura');
+  if(L.includes('Espacios confinados'))P.push('control para trabajo en espacio confinado');
+  if(L.includes('Operador de maquinaria pesada'))P.push('control para manejo de maquinaria pesada');
+  if(L.includes('Tareas críticas'))P.push('control para realización de tareas críticas');
+  const D=has(t=>hasDrog(t)),A=has(t=>hasAlc(t));
+  if(D&&A)P.push('control preventivo de consumo de sustancias psicoactivas y alcohol');else if(D)P.push('control preventivo de consumo de sustancias psicoactivas');else if(A)P.push('control preventivo de consumo de alcohol');
+  const otr=L.filter(t=>!EX_OPC.includes(t)&&!hasDrog(t)&&!hasAlc(t));if(otr.length)P.push('control preventivo: '+otr.join(', ').toLowerCase());
+  if(!P.length)return '';const s=P.length>1?P.slice(0,-1).join(', ')+' y '+P[P.length-1]:P[0];return s.charAt(0).toUpperCase()+s.slice(1)}
+
+/* ===== 4.35: Registro diario → «Generar PDF» (atención médica, EMP trabajos, EMP sustancias y alcohol) ===== */
+const PLA_TRAB=t=>/altura|confinad|maquinaria|tareas cr/i.test(t);
+const plaTrabajo=a=>{const L=exList(a.ex);return L.some(PLA_TRAB)||L.some(t=>!EX_OPC.includes(t)&&!hasDrog(t)&&!hasAlc(t))};
+const plaSust=a=>exList(a.ex).some(t=>hasDrog(t)||hasAlc(t));
+let PLA={buf:null,name:'',tit:'',L:[],tipo:'',dia:'',uni:''};
+function plaLista(tipo,dia,uni){return [...S.at.values()].filter(a=>a.fecha===dia&&(!uni||a.unidad===uni)&&estado(a)!=='espera'&&(tipo==='med'?regOf(a)==='medica'&&estado(a)==='finalizada':regOf(a)==='emp'&&(tipo==='trab'?plaTrabajo(a):plaSust(a)))).sort((x,y)=>(x.hora||'').localeCompare(y.hora||''))}
+function plaCuentas(){const dia=$('plaDia').value||hoy(),uni=$('plaUni').value;
+  [['med','Atención médica'],['trab','EMP · Trabajos'],['sust','EMP · Sustancias y alcohol']].forEach(([k])=>{const n=plaLista(k,dia,uni).length,r=document.querySelector(`input[name=plat][value=${k}]`);r.disabled=!n;$('plaN_'+k).textContent=n?`${n} ${n===1?'persona':'personas'}`:'sin registros ese día';if(!n&&r.checked)r.checked=false});
+  if(!radio('plat')){const r=[...document.querySelectorAll('input[name=plat]')].find(z=>!z.disabled);if(r)r.checked=true}
+  $('plaSer').classList.toggle('hide',radio('plat')!=='sust');
+  const L=radio('plat')==='sust'?plaLista('sust',dia,uni):[];$('plaSot').closest('div').classList.toggle('hide',!L.some(a=>exList(a.ex).some(hasDrog)))}
+function plaAbrir(){$('plaDia').value=$('xDesde').value||hoy();$('plaUni').innerHTML=opts(UNIDADES,'Todas');$('plaUni').value=$('xUni').value||'';
+  document.querySelectorAll('input[name=plat]').forEach(r=>r.checked=false);$('plaMsg').innerHTML='';plaPaso(1);plaCuentas();$('ovPla').classList.remove('hide')}
+function plaPaso(n){$('plaP1').classList.toggle('hide',n!==1);$('plaP2').classList.toggle('hide',n!==2);$('plaP3').classList.toggle('hide',n!==3)}
+const alojTxt=a=>[a.alojLugar||a.modulo||'',(!a.alojLugar&&!a.modulo)?a.aloj:''].filter(Boolean).join(' ')||a.aloj||'';
+const plaF=f=>{const p=pd(f);return p?String(p.d).padStart(2,'0')+'/'+String(p.m).padStart(2,'0')+'/'+String(p.y).slice(2):''};
+const fNac=f=>f?fmtF(f):'';
+function plaFirmas(d,L,y,M){const med=[],enf=[],seen={};
+  L.forEach(a=>{const fm=firmaAt(a.medId,a.mnom,a.mmat),fe=firmaAt(a.enfId,a.insEnf||a.enom,a.insMat||a.emat);if(fm&&!seen['m'+fm]){seen['m'+fm]=1;med.push(fm)}if(fe&&!seen['e'+fe]){seen['e'+fe]=1;enf.push(fe)}});
+  const lw=62,fw=62,rows=[['FIRMA Y SELLO DEL/LA MÉDICO/A:',med,'Médico'],['FIRMA Y SELLO DEL/LA ENFERMERO/A:',enf,'Enfermero']];
+  const n=Math.max(1,med.length,enf.length),W=lw+fw*n,rh=27;d.setDrawColor(0);d.setLineWidth(0.35);
+  rows.forEach(([t,F,rol],i)=>{const yy=y+i*rh;d.rect(M,yy,W,rh);d.line(M+lw,yy,M+lw,yy+rh);d.setFont('helvetica','bold');d.setFontSize(8.5);d.setTextColor(0);d.text(d.splitTextToSize(t,lw-4),M+2,yy+rh/2);
+    for(let k=0;k<n;k++){if(k)d.line(M+lw+fw*k,yy,M+lw+fw*k,yy+rh);pdfFirma(d,M+lw+fw*k+2,yy+1.5,fw-4,rol,F[k]||'')}});
+  return y+rh*2}
+function plaPdf(tipo,dia,uni,ser){const L=plaLista(tipo,dia,uni);if(!L.length)throw new Error('No hay registros para ese día.');
+  const d=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape',compress:true}),M=10,PW=297,PH=210,W=PW-2*M;
+  const alcOnly=tipo==='sust'&&!L.some(a=>exList(a.ex).some(hasDrog));
+  const tit=tipo==='med'?'REGISTRO DE ATENCIONES':tipo==='trab'?'REGISTRO DE ATENCIONES PARA CONTROLES PREVENTIVOS':alcOnly?'CONTROL PREVENTIVO DE ALCOHOL EN AIRE EXPIRADO':'CONTROL PREVENTIVO DE ALCOHOL / SUSTANCIAS PSICOACTIVAS';
+  const tiposDia=[...new Set(L.flatMap(a=>exList(a.ex)).filter(PLA_TRAB))].join(', ');
+  const sub=[uni?'Unidad: '+uni:'Todas las unidades',tipo==='trab'&&tiposDia?'Tipo: '+tiposDia:'','Día: '+fmtF(dia),ser&&ser.nota?ser.nota:''].filter(Boolean).join('   ·   ');
+  let cols,rowOf;
+  if(tipo==='med'){cols=[['Día',16],['Nombre y Apellido',42],['Empresa',32],['Diagnóstico Presuntivo',48],['Tratamiento e Insumos',100],['Nombre y apellido del Médico',39]];rowOf=a=>[diaCorto(a.fecha),a.nom,a.empresa||'',dxPlan(a),tratPlan(a),a.mnom||a.enom||''].map((v,i)=>i?String(v).toUpperCase():v)}
+  else if(tipo==='trab'){cols=[['FECHA',14],['HORA',11],['NOMBRE Y APELLIDO',38],['DNI',18],['EDAD',10],['FECHA NAC',18],['PUESTO',22],['EMPRESA',24],['ALOJAMIENTO',24],['T/A',14],['SAT',10],['FC',10],['TEMP',11],['OBSERVACIONES',53]];
+    rowOf=a=>{const s=a.sv||{},x=a.ex||{};return [plaF(a.fecha),a.hora||'',a.nom,a.dni,a.edad!=null?String(a.edad):'',fNac(a.fnac),a.funcion||'',a.empresa||'',alojTxt(a),s.ta||'',s.sat||'',s.fc||'',s.temp||'',[x.cond,x.preex,a.obs].filter(Boolean).join(' – ')].map(v=>String(v||'').toUpperCase())}}
+  else{cols=alcOnly?[['N°',9],['FECHA',17],['NOMBRE Y APELLIDO',50],['DNI/PASS',22],['FECHA NAC.',20],['ALOJAMIENTO',35],['EMPRESA',35],['PUESTO',33],['RESULT. DE ALCOHOL',56]]:[['N°',9],['FECHA',17],['NOMBRE Y APELLIDO',46],['DNI/PASS',21],['FECHA NAC.',19],['ALOJAMIENTO',31],['EMPRESA',31],['PUESTO',29],['RESULT. DE ALCOHOL',28],['RESULT. DROGAS',46]];
+    rowOf=(a,i)=>{const x=a.ex||{},T=exList(x),dr=T.some(hasDrog),al=T.some(hasAlc);const r=[String(i+1),plaF(a.fecha),a.nom,a.dni,fNac(a.fnac),alojTxt(a),a.empresa||'',a.funcion||'',al?(x.alc||'—'):'—'];
+      if(!alcOnly)r.push(dr?(x.drog==='Positivo'?'POSITIVO'+(x.drogCual?' ('+x.drogCual+')':''):(x.drog||'—')):'—');return r.map((v,j)=>j===8?String(v||''):String(v||'').toUpperCase())}}
+  const sc=W/cols.reduce((t,c)=>t+c[1],0);cols=cols.map(c=>[c[0],c[1]*sc]);
+  let y=0;
+  const header=()=>{d.setDrawColor(0);d.setLineWidth(0.4);const hh=18;
+    if(tipo==='sust'){const a=W*0.3,c=W*0.32,b=W-a-c;d.rect(M,8,W,hh);d.line(M+a,8,M+a,8+hh);d.line(M+a+b,8,M+a+b,8+hh);{const [w,h]=fitL('datum',a-20,12);d.addImage(PDF_DATUM,'PNG',M+(a-w)/2,8+(hh-h)/2,w,h)}
+      d.setFont('helvetica','bold');d.setFontSize(10.5);d.setTextColor(0);d.text(d.splitTextToSize(tit,b-8),M+a+b/2,8+hh/2-(alcOnly?2:2),{align:'center'});
+      const x0=M+a+b+3;d.setFontSize(8.5);const lx=x0+d.getTextWidth('ALCOHOLTEST SERIE N°:  ');d.text('ALCOHOLTEST SERIE N°:',x0,alcOnly?8+hh/2+1:15);d.setFont('helvetica','normal');d.text(String(ser&&ser.alc||''),lx,alcOnly?8+hh/2+1:15);
+      if(!alcOnly){d.setFont('helvetica','bold');d.text('SOTOXA SERIE N°:',x0,22);d.setFont('helvetica','normal');d.text(String(ser&&ser.sot||''),lx,22)}}
+    else{const a=W*0.24,c=W*0.16,b=W-a-c;d.rect(M,8,W,hh);d.line(M+a,8,M+a,8+hh);d.line(M+a+b,8,M+a+b,8+hh);{const [w,h]=fitL('datum',a-16,13);d.addImage(PDF_DATUM,'PNG',M+(a-w)/2,8+(hh-h)/2,w,h)}
+      if(PDF_YPF){const [w,h]=fitL('ypf',c-14,11);d.addImage(PDF_YPF,'PNG',M+a+b+(c-w)/2,8+(hh-h)/2,w,h)}
+      d.setFont('helvetica','bold');d.setFontSize(12);d.setTextColor(0);d.text(d.splitTextToSize(tit,b-8),M+a+b/2,8+hh/2+1.5,{align:'center'})}
+    d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(40);d.text(sub,M,31);y=34};
+  const head=()=>{d.setFont('helvetica','bold');d.setFontSize(7.4);const cells=cols.map(c=>d.splitTextToSize(c[0],c[1]-1.6));const h=Math.max(...cells.map(c=>c.length))*3.2+2.6;let x=M;
+    cols.forEach((c,i)=>{d.setFillColor(tipo==='med'?91:255,tipo==='med'?58:255,tipo==='med'?140:255);d.setDrawColor(0);d.setLineWidth(0.25);d.rect(x,y,c[1],h,tipo==='med'?'FD':'S');d.setTextColor(tipo==='med'?255:0);d.text(cells[i],x+c[1]/2,y+3.4,{align:'center'});x+=c[1]});y+=h};
+  header();head();
+  L.forEach((a,i)=>{const vals=rowOf(a,i);d.setFont('helvetica','normal');d.setFontSize(7.6);const cells=vals.map((v,j)=>d.splitTextToSize(v||'',cols[j][1]-1.8));const h=Math.max(...cells.map(c=>c.length))*3.3+2.4;
+    if(y+h>PH-14){d.addPage();header();head();d.setFont('helvetica','normal');d.setFontSize(7.6)}
+    let x=M;d.setDrawColor(0);d.setLineWidth(0.2);cols.forEach((c,j)=>{d.rect(x,y,c[1],h);const pos=/^POSITIVO|^NO APTO/.test(vals[j]||'');d.setTextColor(pos?176:16,pos?18:40,pos?47:43);if(pos)d.setFont('helvetica','bold');d.text(cells[j],x+0.9,y+3.5);d.setFont('helvetica','normal');x+=c[1]});y+=h});
+  if(tipo!=='med'){if(y+60>PH-12){d.addPage();header()}plaFirmas(d,L,y+6,M)}
+  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFont('helvetica','normal');d.setFontSize(7.5);d.setTextColor(120);d.text(`SiGUS DATUM · Generado el ${fmtF(hoy())} ${ahora()}${ME?' por '+ME.nom:''}`,M,PH-6);d.text(`Página ${i} de ${n}`,PW-M,PH-6,{align:'right'})}
+  const tt=tipo==='med'?'Registro de atenciones':tipo==='trab'?'Registro de atenciones para controles preventivos':alcOnly?'Control preventivo de alcohol en aire expirado':'Control preventivo de alcohol / sustancias psicoactivas';
+  return {buf:d.output('arraybuffer'),L,tit:tt,alcOnly,name:`${slug(tt).toUpperCase()}_${dia}${uni?'_'+slug(uni):''}.pdf`}}
+function plaMailTexto(){const {L,tit,tipo,dia,uni}=PLA,n=L.length;
+  const meds=[...new Set(L.map(a=>a.mnom).filter(Boolean))].join(', '),enfs=[...new Set(L.map(a=>a.insEnf||a.enom).filter(Boolean))].join(', ');
+  let res='';if(tipo==='med')res=`${n} ${n===1?'atención médica':'atenciones médicas'}.`;
+  else{const na=L.filter(a=>/no apto/i.test(a.ex?.cond||'')).length,pos=L.filter(a=>a.ex?.drog==='Positivo').length,pa=L.filter(a=>/^[1-9]|[,.]0*[1-9]/.test(String(a.ex?.alc||'').replace(/^0[,.]00.*/,''))&&!/^0[,.]00/.test(a.ex?.alc||'')&&a.ex?.alc&&!/no se/i.test(a.ex.alc)).length;
+    res=`${n} ${n===1?'persona evaluada':'personas evaluadas'}: ${n-na} ${n-na===1?'apta':'aptas'}, ${na} no ${na===1?'apta':'aptas'}.`+(tipo==='sust'?` Drogas positivas: ${pos}. Alcohol positivo: ${pa}.`:'')}
+  const subj=`${tit} · ${uni||'Todas las unidades'} · ${fmtF(dia)} · ${n} ${tipo==='med'?(n===1?'atención':'atenciones'):(n===1?'persona':'personas')}`;
+  const body=`Buenos días.\n\nSe adjunta el ${tit} de ${uni?'la '+uni:'todas las unidades'} del ${fmtF(dia)}.\n${res}\n${meds?'Médico: '+meds+'. ':''}${enfs?'Enfermero/a: '+enfs+'.':''}\n\nSaludos.`;
+  return {subj,body}}
+$('bPlaGen').onclick=async()=>{const tipo=radio('plat');if(!tipo){flash('plaMsg','e','Elija qué planilla quiere generar.');return}
+  const dia=$('plaDia').value||hoy(),uni=$('plaUni').value,ser={alc:$('plaAlc').value.trim(),sot:$('plaSot').value.trim(),nota:$('plaNota').value.trim()};
+  flash('plaMsg','s','Generando el PDF…');try{await loadPdf();const r=plaPdf(tipo,dia,uni,ser);PLA={...r,tipo,dia,uni};$('plaMsg').innerHTML='';$('plaTit2').textContent=`${r.tit} · ${fmtF(dia)}`;plaPaso(2);$('plaPrev').innerHTML='<div class="hint" style="color:#fff;padding:20px">Abriendo la vista previa…</div>';
+    try{await pdfRenderEn(r.buf,$('plaPrev'),()=>PLA.buf===r.buf)}catch(e){$('plaPrev').innerHTML=`<iframe src="${URL.createObjectURL(new Blob([r.buf],{type:'application/pdf'}))}" title="Vista del PDF" style="width:100%;height:60vh;border:0;background:#fff"></iframe>`}}
+  catch(e){flash('plaMsg','e',e.message||'No se pudo generar el PDF.')}};
+$('bPlaBaja').onclick=()=>{if(PLA.buf){bajar(PLA.name,new Blob([PLA.buf],{type:'application/pdf'}));flash('plaMsg2','s','PDF descargado. Revise la carpeta Descargas.')}};
+$('bPlaMail').onclick=()=>{const t=plaMailTexto();$('plaTo').value='';$('plaSub').value=t.subj;$('plaBody').value=t.body;$('plaMsg3').innerHTML='';plaPaso(3);setTimeout(()=>$('plaTo').focus(),50)};
+$('bPlaEnv').onclick=async()=>{const to=$('plaTo').value.trim();if(!/^\S+@\S+\.\S+/.test(to)){flash('plaMsg3','e','Escriba el correo de destino.');return}
+  const b=$('bPlaEnv');b.disabled=true;b.textContent='Enviando…';
+  try{let s='';const u=new Uint8Array(PLA.buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
+    await gs('enviarPlanilla',TK,{to,subject:$('plaSub').value,body:$('plaBody').value,b64:btoa(s),filename:PLA.name});flash('plaMsg3','s','Enviado a '+to+'.')}
+  catch(e){flash('plaMsg3','e',e.message||'No se pudo enviar. Revise la conexión.')}finally{b.disabled=false;b.textContent='Enviar'}};
+$('bGenPdf').onclick=plaAbrir;
+['plaDia','plaUni'].forEach(k=>$(k).addEventListener('change',plaCuentas));document.querySelectorAll('input[name=plat]').forEach(r=>r.addEventListener('change',plaCuentas));
+['bPlaClose','bPlaCancel'].forEach(k=>$(k).onclick=()=>$('ovPla').classList.add('hide'));$('bPlaVolver').onclick=()=>plaPaso(1);$('bPlaVolver2').onclick=()=>plaPaso(2);
 function route(){
   if(vmode==='consulta'&&location.hash.slice(1)!=='consulta')guardarBorrador();
   let v=location.hash.slice(1);if(v==='tablero'){v='estad';ESTAB='tab'}if(v!=='alcohol')ALCDESDE='';if(!VIEWS.includes(v))v=ROLV()[0];if(ME&&!ROLV().includes(v))v=ROLV()[0];
@@ -4244,7 +4371,7 @@ function renderAll(){
   if(!$('v-registros').classList.contains('hide'))renderRegistros();if(!$('v-total').classList.contains('hide'))renderTotal();if(!$('v-pedido').classList.contains('hide'))renderPedido();if(!$('v-estad').classList.contains('hide'))renderEstad(true);if(!$('v-config').classList.contains('hide')){renderMig();if(me.owner){renderDest();renderGrupos();renderPedList();renderTpl();renderPatCfg();if(!LGMIN)renderLogoCfg()}}if(!$('ovPedReg').classList.contains('hide'))renderPedReg();if(!$('v-stock').classList.contains('hide'))renderStock();
   renderGuardBtn();
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAt();['ovMail','ovPedReg','ovPedEnv','ovStIt','ovStF','ovStR','ovLug','ovPl','ovPlM','ovImp','ovGym','ovAdj','ovAdjV','ovAdjR'].forEach(k=>$(k).classList.add('hide'));if(!$('ovPdfV').classList.contains('hide'))cerrarPv()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAt();['ovMail','ovPedReg','ovPedEnv','ovStIt','ovStF','ovStR','ovLug','ovPl','ovPlM','ovImp','ovGym','ovAdj','ovAdjV','ovAdjR','ovPla'].forEach(k=>$(k).classList.add('hide'));if(!$('ovPdfV').classList.contains('hide'))cerrarPv()}});
 $('rDesde').value=hoy().slice(0,8)+'01';$('rHasta').value=hoy();$('xDesde').value=hoy();$('xHasta').value=hoy();
 limpiar();renderMedSel();renderMeds();renderAll();route();initStore();window.__DATUM_OK=true;setTimeout(()=>loadPdf().catch(()=>{}),2500);
 }
@@ -4274,7 +4401,7 @@ html{background:#f4f7f7}body{background:#f4f7f7;padding-left:240px}
 #bLugar{background:#e6f4f2;border-color:#bfe2dd}
 .teamBox{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tm{background:#fff;border:1.5px solid #c9d8d7;border-radius:8px;padding:4px 10px 4px 5px;display:flex;flex-direction:row;align-items:center;gap:8px;line-height:1.15}
-.tm .avi{font-style:normal;width:30px;height:30px;border-radius:50%;background:#0b6b62;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;flex:none}.tm .avi.e{background:#5b3a8c}.isBusy{pointer-events:none;opacity:.82}.adjG{display:flex;flex-wrap:wrap;gap:10px}.adjTh{position:relative;width:150px;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;cursor:pointer}.adjTh img{width:100%;height:96px;object-fit:cover;display:block}.adjIc{height:96px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;letter-spacing:1px}.adjIc.im{background:#5d7a8c}.adjIc.pd{background:#7a6a9a}.adjTx{padding:6px 8px;font-size:12px;line-height:1.3}.adjTx b{display:block;font-size:13px}.adjTx span{display:block;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.adjTx small{color:var(--mute)}.adjDel{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer}.adjAdd{width:150px;min-height:150px;border:2px dashed var(--pri);border-radius:10px;background:transparent;color:var(--pri);font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}.gyH{margin:16px 0 6px;font-size:15px;color:var(--pri)}.gyTri{display:flex;flex-wrap:wrap;gap:10px 22px;margin:4px 0 8px}.gyT{display:flex;align-items:center;gap:8px}.gyT>span{min-width:120px;font-size:15px}.btn.gySi{background:#e3f4e8;border-color:#21703a;color:#1d5a32;font-weight:700}.btn.gyNo{background:#fde9ec;border-color:#b0122f;color:#8b1116;font-weight:700}.gyRes{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0;padding:12px;border:1.5px solid #c5d6d4;border-radius:10px;background:#f4f9f8}.gyRes small{display:block;color:var(--mute);font-size:12px}.gyRes b{font-size:17px}.gyRes b.ok{color:#21703a}.gyRes b.no{color:#b0122f}.gyChips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.gyChip{border:0;border-radius:99px;padding:6px 13px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}.gyChip.ok{background:#e3f4e8;color:#1d5a32}.gyChip.w{background:#fff1d6;color:#8a5a00}.gyChip.no{background:#fde9ec;color:#8b1116}.gyChip.on{outline:2px solid var(--ink);outline-offset:2px}.avi.c{background:#c98a00}.tm.chs b{color:#8a9a9c!important;font-weight:600}
+.tm .avi{font-style:normal;width:30px;height:30px;border-radius:50%;background:#0b6b62;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;flex:none}.tm .avi.e{background:#5b3a8c}.isBusy{pointer-events:none;opacity:.82}.plaOpts{display:grid;gap:8px}.plaO{display:flex;gap:10px;align-items:flex-start;border:1.5px solid #c9d8d7;border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:400}.plaO input{width:18px;height:18px;margin-top:2px;accent-color:var(--pri)}.plaO:has(input:checked){border-color:#0b6b62;background:#e6f4f2}.plaO:has(input:disabled){opacity:.5;cursor:default}.adjG{display:flex;flex-wrap:wrap;gap:10px}.adjTh{position:relative;width:150px;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;cursor:pointer}.adjTh img{width:100%;height:96px;object-fit:cover;display:block}.adjIc{height:96px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;letter-spacing:1px}.adjIc.im{background:#5d7a8c}.adjIc.pd{background:#7a6a9a}.adjTx{padding:6px 8px;font-size:12px;line-height:1.3}.adjTx b{display:block;font-size:13px}.adjTx span{display:block;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.adjTx small{color:var(--mute)}.adjDel{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer}.adjAdd{width:150px;min-height:150px;border:2px dashed var(--pri);border-radius:10px;background:transparent;color:var(--pri);font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}.gyH{margin:16px 0 6px;font-size:15px;color:var(--pri)}.gyTri{display:flex;flex-wrap:wrap;gap:10px 22px;margin:4px 0 8px}.gyT{display:flex;align-items:center;gap:8px}.gyT>span{min-width:120px;font-size:15px}.btn.gySi{background:#e3f4e8;border-color:#21703a;color:#1d5a32;font-weight:700}.btn.gyNo{background:#fde9ec;border-color:#b0122f;color:#8b1116;font-weight:700}.gyRes{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0;padding:12px;border:1.5px solid #c5d6d4;border-radius:10px;background:#f4f9f8}.gyRes small{display:block;color:var(--mute);font-size:12px}.gyRes b{font-size:17px}.gyRes b.ok{color:#21703a}.gyRes b.no{color:#b0122f}.gyChips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.gyChip{border:0;border-radius:99px;padding:6px 13px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}.gyChip.ok{background:#e3f4e8;color:#1d5a32}.gyChip.w{background:#fff1d6;color:#8a5a00}.gyChip.no{background:#fde9ec;color:#8b1116}.gyChip.on{outline:2px solid var(--ink);outline-offset:2px}.avi.c{background:#c98a00}.tm.chs b{color:#8a9a9c!important;font-weight:600}
 .tm span{display:flex;flex-direction:column}.tm small{color:#6d8486;font-size:10.5px}.tm b{color:#10282b;font-size:13px}
 .tm.sin{opacity:.75}
 main.wrap{max-width:1320px;padding:20px 24px 60px}
