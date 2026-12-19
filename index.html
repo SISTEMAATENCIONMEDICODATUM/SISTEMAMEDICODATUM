@@ -531,13 +531,14 @@ main{padding:22px 0 60px}
     <div class="sec"><h2>Autorización uso de gimnasio <span id="gyCount" style="color:var(--mute);font-weight:400"></span></h2><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn p hide" id="bGyNuevo" type="button">Nueva autorización</button><button class="btn" id="bGyAct" type="button">Actualizar</button><button class="btn" id="bGyX" type="button">Exportar a Excel</button></div></div>
     <p class="hint" id="gySub" style="margin:0 0 10px">Personas de la planilla «Registro Gimnasio». Lo que se carga acá queda en la misma planilla que usa el gimnasio (credenciales, escaneo en la puerta y lista diaria).</p>
     <div id="gyChips" class="gyChips"></div>
-    <div class="row" style="align-items:end"><div><label for="gyQ">Buscar</label><input id="gyQ" placeholder="Nombre, DNI o empresa" autocomplete="off"></div><div><label for="gyEmpF">Empresa</label><select id="gyEmpF"></select></div><div style="flex:none"><button class="btn" id="bGyVer" type="button">Ver lista</button></div></div>
+    <div class="row" style="align-items:end"><div><label for="gyQ">Buscar</label><input id="gyQ" placeholder="Nombre, DNI o empresa" autocomplete="off"></div><div><label for="gyEmpF">Empresa</label><select id="gyEmpF"></select></div><div style="flex:none;display:flex;gap:8px"><button class="btn p hide" id="bGyLScan" type="button">Escanear</button><button class="btn" id="bGyVer" type="button">Ver lista</button></div></div>
     <div id="gyMsg"></div><div id="gyTable"></div><p class="hint" id="gyCuenta"></p>
   </div>
 </section>
 <section id="v-pacientes" class="hide">
   <div class="card">
-    <div class="sec"><h2>Operarios atendidos <span id="pCount" style="color:var(--mute);font-weight:400"></span></h2><div style="display:flex;gap:10px;flex-wrap:wrap"><input id="qList" placeholder="Buscar por DNI, nombre o empresa" style="width:280px"><button class="btn p hide" id="bTab" type="button" aria-expanded="false">Ver tablero estadístico</button></div></div>
+    <div class="sec"><h2>Operarios atendidos <span id="pCount" style="color:var(--mute);font-weight:400"></span></h2><div style="display:flex;gap:10px;flex-wrap:wrap"><input id="qList" placeholder="Buscar por DNI, nombre o empresa" style="width:260px"><button class="btn p hide" id="bPacScan" type="button">Escanear DNI o credencial</button><select id="pEmpF" aria-label="Empresa" style="width:190px"></select><button class="btn" id="bPacVer" type="button">Ver lista</button><button class="btn" id="bPacX" type="button">Exportar Excel</button><button class="btn p hide" id="bTab" type="button" aria-expanded="false">Ver tablero estadístico</button></div></div>
+    <div class="gyChips" id="pChips" style="margin:8px 0"></div>
     <div id="pMsg2"></div><div id="pTable"></div>
   </div>
 <div id="tabWrap" class="hide" style="margin-top:18px">
@@ -933,6 +934,15 @@ main{padding:22px 0 60px}
     <div class="acts"><button class="btn" id="bPlaVolver2" type="button">Volver a la vista previa</button><button class="btn p" id="bPlaEnv" type="button">Enviar</button></div>
   </div>
 </div></div>
+<div class="ov hide" id="ovFicha"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="fiTit" style="max-width:980px;width:96vw">
+  <div class="sec"><div><h2 id="fiTit"></h2><p class="hint" id="fiSub" style="margin:4px 0 0"></p></div><button class="btn" id="bFiClose" type="button" aria-label="Cerrar">✕</button></div>
+  <div class="acts" style="justify-content:flex-start;margin:0 0 10px"><button class="btn" id="bFiEd" type="button">Editar datos</button><button class="btn" id="bFiHist" type="button">Historial PDF</button><button class="btn" id="bFiEmp" type="button">EMP</button><button class="btn p" id="bFiAt" type="button">Nueva atención</button></div>
+  <div id="fiEdit" class="card hide" style="padding:12px"><div class="row"><div><label for="fiTel">Teléfono</label><input id="fiTel"></div><div><label for="fiFun">Función / puesto</label><input id="fiFun"></div><div><label for="fiEmpr">Empresa</label><input id="fiEmpr" list="dlEmpresa"></div></div>
+    <div class="row" style="margin-top:8px"><div><label for="fiOs">Obra social</label><input id="fiOs"></div><div><label for="fiArt">ART</label><input id="fiArt"></div></div><div class="acts"><button class="btn p" id="bFiGuardar" type="button">Guardar</button></div></div>
+  <div class="row" style="align-items:stretch"><div class="card" style="padding:12px;margin:0"><b>Cobertura y antecedentes</b><div id="fiCob" style="margin-top:6px;line-height:1.7;font-size:14px"></div></div><div class="card" style="padding:12px;margin:0"><b>Gimnasio</b><div id="fiGym" style="margin-top:6px;font-size:14px"></div></div></div>
+  <div id="fiMsg"></div>
+  <h3 id="fiHT" style="margin:14px 0 6px">Historial completo</h3><div id="fiHist" style="max-height:44vh;overflow:auto"></div>
+</div></div>
 <div class="ov hide" id="ovGym"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="gyTit" style="max-width:860px">
   <div class="sec"><div><h2 id="gyTit">Autorización uso de gimnasio</h2><p class="hint" style="margin:4px 0 0">Escriba el DNI: si la persona ya está registrada, se completan solos sus datos. Si es nueva, complete el resto.</p></div><button class="btn" id="bGyClose" type="button" aria-label="Cerrar">✕</button></div>
   <div id="gyFMsg"></div>
@@ -1145,7 +1155,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.36</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.38</p>
   </div></div>
 </div>
 <style>
@@ -1412,7 +1422,7 @@ function chkTeclado(){const vv=window.visualViewport;const k=!!(vv&&esTactil()&&
 try{window.visualViewport&&window.visualViewport.addEventListener('resize',chkTeclado)}catch(e){}
 document.addEventListener('focusin',()=>setTimeout(chkTeclado,350));document.addEventListener('focusout',()=>setTimeout(chkTeclado,150));
 /* 4.19: aviso de versión nueva */
-const VER_CLI='4.36';
+const VER_CLI='4.38';
 /* 4.22: todo lo que se escribe pasa a MAYÚSCULA (menos claves, correos, usuarios, mails y textos de plantillas) */
 const NOMAY=/(Mail|mail|Para$|Cc$|CCx$|To$|Subj$|Sub$|Body$|Usr$|^tpl|Url$|^json|Paste$|Firma$|^dsM$|^pdf_|Pin$|^lgN)/;
 const mayOk=el=>{if(!el||el.readOnly||el.disabled)return false;if(el.tagName==='TEXTAREA')return !NOMAY.test(el.id||'')&&!el.closest('[data-nomay]');if(el.tagName!=='INPUT')return false;
@@ -1983,12 +1993,6 @@ function drawChart(){
 const chartRO=new ResizeObserver(drawChart);chartRO.observe($('tSvg'));
 
 /* ---------- Pacientes ---------- */
-function renderPacientes(){
-  const q=norm($('qList').value.trim());const c={},last={};S.at.forEach(a=>{c[a.dni]=(c[a.dni]||0)+1;if(!last[a.dni]||a.fecha>last[a.dni])last[a.dni]=a.fecha});
-  const L=[...S.pac.values()].filter(p=>!q||norm(p.dni+' '+p.nom+' '+(p.empresa||'')+' '+p.emp).includes(q)).sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
-  $('pCount').textContent=`(${S.pac.size})`;
-  $('pTable').innerHTML=L.length?`<table class="stack"><thead><tr><th>DNI</th><th>Nombre y apellido</th><th>Edad</th><th>Empresa</th><th>Servicio médico</th><th>Obra social</th><th>ART</th><th class="n">Atenciones</th><th>Última</th><th></th></tr></thead><tbody>${L.map(p=>`<tr><td>${esc(p.dni)}</td><td><b>${esc(p.nom)}</b></td><td>${esc(edad(p.fnac)??'')}</td><td>${esc(p.empresa||'')}</td><td>${esc(p.emp)}</td><td>${esc(p.os)}</td><td>${esc(p.art)}</td><td class="n">${c[p.dni]||0}</td><td>${fmtF(last[p.dni])}</td><td style="white-space:nowrap"><button class="btn" data-h="${esc(p.dni)}">Historial PDF</button> <button class="btn p" data-at="${esc(p.dni)}">Nueva atención</button></td></tr>`).join('')}</tbody></table>`:`<div class="empty">${S.pac.size?'Sin coincidencias.':'Todavía no hay operarios. Se agregan solos al guardar la primera atención.'}</div>`;
-}
 $('qList').oninput=renderPacientes;
 $('pTable').onclick=e=>{const h=e.target.closest('[data-h]');if(h){pdfHistorial(h.dataset.h,'pMsg2');return}const b=e.target.closest('[data-at]');if(!b)return;limpiar();$('pDni').value=b.dataset.at;$('pDni').oninput();location.hash='atencion'};
 
@@ -3671,8 +3675,8 @@ function zxReader(Z){const h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[
 function zxCanvas(Z,r,c){try{const bb=new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)));return r.decodeWithState(bb).getText()}catch(e){try{r.reset()}catch(x){}return null}}
 function scanParar(){clearTimeout(scanT);scanT=null;if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}const v=$('scVideo');if(v)v.srcObject=null}
 function scanCerrar(){scanParar();$('ovScan').classList.add('hide')}
-function scanOk(txt){const t=String(txt||'').trim(),dig=t.replace(/\D/g,'');scanCerrar();if(SCAN_DEST==='adm'){admScanOk(t);return}if(SCAN_DEST==='gym'){gymScanOk(t);return}try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}const dn=dniParse(t);if(dn){$('alcQ').value=dn.dni;alcPorDni(dn);return}$('alcQ').value=dig||t;alcBuscar(dig||t)}
-async function scanAbrir(dest){SCAN_DEST=dest==='adm'?'adm':dest==='gym'?'gym':'alc';$('scTit').textContent='Escanear credencial o DNI';let modo='';try{modo=localStorage.getItem('datum-scanfoto')||''}catch(e){}
+function scanOk(txt){const t=String(txt||'').trim(),dig=t.replace(/\D/g,'');scanCerrar();if(SCAN_DEST==='adm'){admScanOk(t);return}if(SCAN_DEST==='gym'){gymScanOk(t);return}if(SCAN_DEST==='pac'){pacScanOk(t);return}if(SCAN_DEST==='gyl'){gylScanOk(t);return}try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}const dn=dniParse(t);if(dn){$('alcQ').value=dn.dni;alcPorDni(dn);return}$('alcQ').value=dig||t;alcBuscar(dig||t)}
+async function scanAbrir(dest){SCAN_DEST=dest==='adm'?'adm':dest==='gym'?'gym':dest==='pac'?'pac':dest==='gyl'?'gyl':'alc';$('scTit').textContent='Escanear credencial o DNI';let modo='';try{modo=localStorage.getItem('datum-scanfoto')||''}catch(e){}
   if(modo==='1'){$('alcFoto').value='';$('alcFoto').click();return}
   $('ovScan').classList.remove('hide');$('scMsg').textContent='Abriendo la cámara…';$('scFallback').classList.add('hide');$('scVideoW').classList.remove('hide');
   try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('sin cámara');
@@ -3695,7 +3699,7 @@ async function scanFoto(file){if(!file)return;
     scanReintento()}
   catch(e){scanReintento()}}
 function scanReintento(){$('ovScan').classList.remove('hide');$('scVideoW').classList.add('hide');$('scMsg').innerHTML='<b>No se leyó el código.</b> Saque otra foto de más cerca, que se vea el código de barras completo.';try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}
-$('bAlcScan').onclick=()=>scanAbrir('alc');$('bAlcScan').addEventListener('contextmenu',e=>{e.preventDefault();try{localStorage.removeItem('datum-scanfoto')}catch(x){}});['bScClose','bScTec'].forEach(k=>$(k).onclick=()=>{scanCerrar();if(SCAN_DEST==='gym'){$('gyDni').focus();return}if(SCAN_DEST==='adm'){if(k==='bScTec'){$('admCredW').classList.remove('hide');$('admCred').focus()}return}$('alcQ').focus()});
+$('bAlcScan').onclick=()=>scanAbrir('alc');$('bAlcScan').addEventListener('contextmenu',e=>{e.preventDefault();try{localStorage.removeItem('datum-scanfoto')}catch(x){}});['bScClose','bScTec'].forEach(k=>$(k).onclick=()=>{scanCerrar();if(SCAN_DEST==='gym'){$('gyDni').focus();return}if(SCAN_DEST==='gyl'){$('gyQ').focus();return}if(SCAN_DEST==='adm'){if(k==='bScTec'){$('admCredW').classList.remove('hide');$('admCred').focus()}return}$('alcQ').focus()});
 $('bScFoto').onclick=()=>{$('ovScan').classList.add('hide');$('alcFoto').value='';$('alcFoto').click()};$('alcFoto').onchange=()=>scanFoto($('alcFoto').files[0]);
 function renderAlc(nav){const adm=ME?.rol==='adm';$('alcScanCard').classList.toggle('hide',adm||!(esTactil()||alcCfg().usb));alcPendUI();
   if(nav||!ALC.cargado){if(!$('alDesde').value){$('alDesde').value=hoy();$('alHasta').value=hoy()}alcCargar()}else alcRenderLista();if(!adm&&nav)setTimeout(()=>$('alcQ').focus(),80)}
@@ -4141,6 +4145,7 @@ async function gyBuscar(extra){const d=$('gyDni').value.replace(/\D/g,'');if(d.l
   else{gyLimpiar(true);const pc=S.pac.get(d)||{},x=extra||{};$('gyNom').value=x.nom||pc.nom||'';$('gyNac').value=gyISONac(x.fnac||pc.fnac||'');$('gyTel').value=pc.tel||'';$('gyEmp').value=x.empresa||pc.empresa||'';$('gyPue').value=x.funcion||pc.funcion||'';$('gyOs').value=pc.os||'';
     $('gyCod').value='Se asigna al guardar';gyCalc();flash('gyFMsg','w',pc.nom||x.nom?'No está en la planilla del gimnasio: se completaron los datos que ya tiene SiGUS. Complete el resto.':'Persona nueva: complete los datos.')}}
 async function gymScanOk(raw){try{admBeep()}catch(e){}const t=String(raw||'').trim(),dn=dniParse(t);
+  {const cod=gymCodDe(t);if(cod){let o=null;try{o=await gymPorCod(cod)}catch(e){flash('gyFMsg','e',e.message||'No se pudo leer la planilla del gimnasio.');return}if(!o){flash('gyFMsg','e',`El código ${cod} no está en el Registro Gimnasio.`);return}gyLlenar(o);flash('gyFMsg',o.estado==='Autorizado'?'s':'w','Editando a '+gymEstTxt(o)+'.');return}}
   if(dn){$('gyDni').value=dn.dni;await gyBuscar({nom:dn.nom,fnac:dn.fnac});return}
   const dig=t.replace(/\D/g,'');if(!dig){flash('gyFMsg','e','No se reconoció el código. Escriba el DNI.');return}
   try{if(CRED.v<0)await credSync(undefined,true);const r=CRED.bc.get(credN(dig));if(r){const w=credW(r);$('gyDni').value=String(w.dni||'').replace(/\D/g,'');await gyBuscar({nom:w.nom,empresa:w.empresa,funcion:w.sector});return}}catch(e){}
@@ -4181,7 +4186,7 @@ async function renderGym(force){const med=ME&&ME.rol==='med';$('bGyNuevo').class
   const L=GYM.l||[],c={a:0,p:0,v:0,n:0};L.forEach(o=>{if(o.estado==='Autorizado')c.a++;else if(o.estado==='Apto vencido')c.v++;else c.n++;if(gyPV(o))c.p++});
   $('gyChips').innerHTML=[['Autorizado','Autorizados',c.a,'ok'],['xv',`Vencen en ${GYM.dv||30} días`,c.p,'w'],['Apto vencido','Vencidos',c.v,'w'],['No autorizado','No autorizados',c.n,'no']].map(([k,l,n,cl])=>`<button type="button" class="gyChip ${cl}${GYF===k?' on':''}" data-gyf="${k}">${l} ${n}</button>`).join('');
   const em=$('gyEmpF').value,E=[...new Set(L.map(o=>o.empresa).filter(Boolean))].sort();$('gyEmpF').innerHTML='<option value="">Todas</option>'+E.map(x=>`<option>${esc(x)}</option>`).join('');$('gyEmpF').value=em;
-  const busca=!!($('gyQ').value.trim()||$('gyEmpF').value||GYF),mostrar=GYVER||busca;$('bGyVer').textContent=GYVER?'Ocultar lista':'Ver lista';
+  const busca=!!($('gyQ').value.trim()||$('gyEmpF').value||GYF),mostrar=GYVER||busca;$('bGyVer').textContent=GYVER?'Ocultar lista':'Ver lista';$('bGyLScan').classList.toggle('hide',!esTactil());
   if(!mostrar){$('gyCount').textContent=`· ${L.length}`;$('gyTable').innerHTML='<div class="hint" style="margin:10px 0">La lista está oculta. Busque por nombre, DNI o empresa, toque un filtro de arriba o «Ver lista».</div>';$('gyCuenta').textContent='';return}
   const F=gyFiltr(),V=F.slice(0,400),atD=new Map();[...S.at.values()].filter(a=>a.reg==='gym').forEach(a=>{const p=atD.get(a.dni);if(!p||(a.fecha+a.hora)>(p.fecha+p.hora))atD.set(a.dni,a)});
   const cls={'Autorizado':'g','Apto vencido':'y','No autorizado':'r'};
@@ -4395,6 +4400,70 @@ function archPint(i){if(!i)return;$('arDias').value=String(i.dias);$('arMeses').
 async function archCargar(){if(!ME||ME.rol!=='adm'||!$('arDias'))return;$('arEst').textContent='Cargando…';try{archPint(await gs('archInfo',TK))}catch(e){$('arEst').textContent='No se pudo leer el estado.'}}
 $('bArGuardar').onclick=async()=>{try{archPint(await gs('archGuardarCfg',TK,$('arDias').value,$('arMeses').value));flash('arMsg','s','Guardado. Los equipos se actualizan solos en la próxima sincronización.')}catch(e){flash('arMsg','e',e.message||'No se pudo guardar.')}};
 $('bArAhora').onclick=async()=>{if(!confirm('Se hace una copia de respaldo y se pasan al archivo las atenciones finalizadas más viejas que el plazo elegido. ¿Continuar?'))return;try{const r=await gs('archivarAhora',TK);archPint(r.info);flash('arMsg','s',r.r.movidas?`Listo: ${r.r.movidas} atenciones pasaron al archivo (anteriores al ${fmtF(r.r.hasta)}). Se guardó un respaldo en «DATUM – Respaldos».`:'No había atenciones para archivar.')}catch(e){flash('arMsg','e',e.message||'No se pudo archivar.')}};
+/* ===== 4.37: Pacientes — lista a pedido, filtros, escáner y ficha ===== */
+let PACVER=false,PACF='',PACRES=null;try{PACVER=localStorage.getItem('datum-pacver')==='1'}catch(e){}
+async function pacResCargar(){try{PACRES=await gs('pacResumen',TK);renderPacientes()}catch(e){}}
+const pacN=p=>{const r=PACRES&&PACRES[p.dni];if(r)return r[0];let n=0;S.at.forEach(a=>{if(a.dni===p.dni&&estado(a)==='finalizada')n++});return n};
+const pacU=p=>{const r=PACRES&&PACRES[p.dni];if(r)return r[1];let u='';S.at.forEach(a=>{if(a.dni===p.dni&&a.fecha>u)u=a.fecha});return u};
+const pacAlg=p=>p.alg==='Sí';
+function pacFiltr(){const q=norm($('qList').value.trim()),em=$('pEmpF').value,h=hoy(),sem=(()=>{const d=new Date();d.setDate(d.getDate()-7);return d.toISOString().slice(0,10)})();
+  return [...S.pac.values()].filter(p=>(!q||norm(p.dni+' '+p.nom+' '+(p.empresa||'')+' '+(p.emp||'')).includes(q))&&(!em||String(p.empresa||'').trim().toUpperCase()===em)&&
+    (!PACF||(PACF==='hoy'?pacU(p)===h:PACF==='sem'?pacU(p)>=sem:PACF==='alg'?pacAlg(p):PACF==='app'?p.app==='Sí':true))).sort((a,b)=>(a.nom||'').localeCompare(b.nom||''))}
+function renderPacientes(){
+  if(!PACRES)pacResCargar();
+  const all=[...S.pac.values()],h=hoy(),d7=new Date();d7.setDate(d7.getDate()-7);const sem=d7.toISOString().slice(0,10);
+  const cnt={hoy:all.filter(p=>pacU(p)===h).length,sem:all.filter(p=>pacU(p)>=sem).length,alg:all.filter(pacAlg).length,app:all.filter(p=>p.app==='Sí').length};
+  $('pChips').innerHTML=[['hoy','Atendidos hoy'],['sem','Última semana'],['alg','Con alergias'],['app','Con antecedentes']].map(([k,l])=>`<button type="button" class="gyChip${PACF===k?' on':''}" data-pacf="${k}">${l} ${cnt[k]}</button>`).join('');
+  const em=$('pEmpF').value,E=[...new Set(all.map(p=>String(p.empresa||'').trim().toUpperCase()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));$('pEmpF').innerHTML='<option value="">Todas</option>'+E.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');$('pEmpF').value=E.includes(em)?em:'';
+  $('pCount').textContent=`(${S.pac.size})`;$('bPacVer').textContent=PACVER?'Ocultar lista':'Ver lista';$('bPacScan').classList.toggle('hide',!esTactil());
+  const busca=!!($('qList').value.trim()||$('pEmpF').value||PACF);
+  if(!PACVER&&!busca){$('pTable').innerHTML=`<div class="empty">${S.pac.size?'La lista está oculta. Busque por DNI, nombre o empresa, escanee un DNI, toque un filtro o «Ver lista».':'Todavía no hay operarios. Se agregan solos al guardar la primera atención.'}</div>`;return}
+  const L=pacFiltr(),V=L.slice(0,500);
+  $('pTable').innerHTML=V.length?`<table class="stack"><thead><tr><th>DNI</th><th>Nombre y apellido</th><th>Edad</th><th>Empresa</th><th>Servicio médico</th><th>Obra social</th><th>ART</th><th class="n">Atenciones</th><th>Última</th><th></th></tr></thead><tbody>${V.map(p=>`<tr><td>${esc(p.dni)}</td><td><b>${esc(p.nom)}</b>${pacAlg(p)?' <span class="al r" style="font-size:11px">Alergia</span>':''}</td><td>${esc(edad(p.fnac)??'')}</td><td>${esc(p.empresa||'')}</td><td>${esc(p.emp||'')}</td><td>${esc(p.os||'')}</td><td>${esc(p.art||'')}</td><td class="n">${pacN(p)}</td><td>${fmtF(pacU(p))}</td><td style="white-space:nowrap"><button class="btn" type="button" data-ficha="${esc(p.dni)}">Ficha</button> <button class="btn" data-h="${esc(p.dni)}">Historial PDF</button> <button class="btn p" data-at="${esc(p.dni)}">Nueva atención</button></td></tr>`).join('')}</tbody></table>${L.length>V.length?`<p class="hint">Se muestran ${V.length} de ${L.length}. Use el buscador.</p>`:''}`:'<div class="empty">Sin coincidencias.</div>';
+}
+document.addEventListener('click',e=>{const f=e.target.closest('[data-pacf]');if(f){PACF=PACF===f.dataset.pacf?'':f.dataset.pacf;renderPacientes();return}
+  if(e.target.closest('#bPacVer')){PACVER=!PACVER;try{localStorage.setItem('datum-pacver',PACVER?'1':'0')}catch(x){}renderPacientes();return}
+  const fi=e.target.closest('[data-ficha]');if(fi){abrirFicha(fi.dataset.ficha);return}
+  const fp=e.target.closest('[data-fipdf]');if(fp){fichaPdf(fp.dataset.fipdf);return}});
+$('pEmpF').onchange=renderPacientes;$('pMsg2').addEventListener('click',e=>{const b=e.target.closest('[data-at]');if(!b)return;limpiar();$('pDni').value=b.dataset.at;$('pDni').oninput();location.hash='atencion'});$('bPacScan').onclick=()=>scanAbrir('pac');
+$('bPacX').onclick=async()=>{const F=pacFiltr();if(!F.length){flash('pMsg2','e','No hay nada para exportar. Busque o toque «Ver lista».');return}
+  const H=['DNI','Nombre y apellido','Fecha de nacimiento','Edad','Teléfono','Empresa','Función','Obra social','ART','Servicio médico laboral','Alergias','APP','Medicación habitual','Atenciones','Última atención'];
+  const R=[H.map(v=>({v,s:1})),...F.map(p=>[p.dni,p.nom,p.fnac?fmtF(p.fnac):'',edad(p.fnac)??'',p.tel,p.empresa,p.funcion,p.os,p.art,[p.emp,p.sml].filter(Boolean).join(' – '),aaTxt(p.alg,p.algT),aaTxt(p.app,p.appT),aaTxt(p.mh,p.mhT),pacN(p),pacU(p)?fmtF(pacU(p)):''].map(v=>({v:v==null?'':v,s:2})))];
+  try{await saveFile(`PACIENTES_${hoy()}.xlsx`,XL.escribir([{name:'Pacientes',rows:R,widths:[12,30,12,7,16,20,18,20,22,26,24,24,24,11,13],freeze:true}]),'pMsg2','Excel descargado.')}catch(e){flash('pMsg2','e','No se pudo armar el Excel.')}};
+async function pacScanOk(raw){try{admBeep()}catch(e){}const t=String(raw||'').trim(),dn=dniParse(t);let dni=dn?dn.dni:'';
+  if(!dni){const dig=t.replace(/\D/g,'');try{if(CRED.v<0)await credSync(undefined,true);const r=CRED.bc.get(credN(dig));if(r)dni=String(credW(r).dni||'').replace(/\D/g,'')}catch(e){}if(!dni&&/^\d{7,8}$/.test(dig))dni=dig}
+  if(!dni){flash('pMsg2','e','No se reconoció el código. Escriba el DNI.');return}
+  if(S.pac.has(dni)||[...S.pac.values()].some(p=>p.dni===dni)){abrirFicha(dni);return}
+  $('qList').value=dni;renderPacientes();$('pMsg2').innerHTML=`<div class="msg w" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>${dn?`<b>${esc(dn.nom)}</b> · `:''}DNI ${esc(dni)} todavía no se atendió.</span><button class="btn p" type="button" data-at="${esc(dni)}">Nueva atención</button></div>`}
+let FICHA=null;
+async function abrirFicha(dni){const p=S.pac.get(dni)||[...S.pac.values()].find(x=>x.dni===dni);if(!p)return;FICHA=p;$('fiEdit').classList.add('hide');
+  $('fiTit').textContent=p.nom;$('fiSub').textContent=[`DNI ${p.dni}`,edad(p.fnac)!=null?edad(p.fnac)+' años':'',p.empresa,p.funcion,[p.aloj,p.alojLugar||p.modulo].filter(Boolean).join(' – ')].filter(Boolean).join(' · ');
+  $('fiCob').innerHTML=`Obra social: <b>${esc(p.os||'—')}</b><br>ART: <b>${esc(p.art||'—')}</b><br>Teléfono: <b>${esc(p.tel||'—')}</b><br>${pacAlg(p)?`<b style="color:#b0122f">Alergias: ${esc(p.algT||'Sí')}</b>`:'Alergias: <b>No</b>'}<br>APP: <b>${esc(aaTxt(p.app,p.appT)||'—')}</b><br>Medicación habitual: <b>${esc(aaTxt(p.mh,p.mhT)||'—')}</b><br>Servicio médico laboral: <b>${esc([p.emp,p.sml].filter(Boolean).join(' – ')||'—')}</b>`;
+  $('fiGym').innerHTML='<span class="hint">Buscando…</span>';$('fiHist').innerHTML='<div class="hint">Cargando el historial completo…</div>';$('fiMsg').innerHTML='';$('ovFicha').classList.remove('hide');
+  gs('gymBuscar',TK,p.dni).then(g=>{if(FICHA!==p)return;$('fiGym').innerHTML=g?`${esc(g.codigo||'')} · <span class="al ${g.estado==='Autorizado'?'g':g.estado==='Apto vencido'?'y':'r'}">${esc(g.estado||'')}</span>${g.vence?' hasta '+fmtF(g.vence):''}`:'Sin autorización de gimnasio.'}).catch(()=>{if(FICHA===p)$('fiGym').textContent='—'});
+  await cargarHist(p.dni);if(FICHA!==p)return;const H=(Array.isArray(HIST[p.dni])?HIST[p.dni]:[...S.at.values()].filter(a=>a.dni===p.dni&&estado(a)==='finalizada')).slice().sort((a,b)=>(b.fecha+(b.hora||'')).localeCompare(a.fecha+(a.hora||'')));
+  const res=a=>{const r=regOf(a);return r==='emp'?(a.ex?.cond||''):r==='gym'?(a.gym?.apto||''):(a.baja&&a.baja!=='No'?'Baja '+a.baja:'Sin baja')};
+  $('fiHT').textContent=`Historial completo · ${H.length} ${H.length===1?'atención':'atenciones'}`;
+  $('fiHist').innerHTML=H.length?`<table class="stack"><thead><tr><th>Fecha</th><th>Registro</th><th>Motivo / diagnóstico</th><th>Resultado</th><th></th></tr></thead><tbody>${H.map(a=>`<tr><td style="white-space:nowrap">${fmtF(a.fecha)} ${esc(a.hora||'')}</td><td>${esc(regLbl(a))}</td><td>${esc([a.motivo,a.dx].filter((x,i,A)=>x&&A.indexOf(x)===i).join(' · '))}</td><td>${esc(res(a))}</td><td><button class="btn" type="button" data-fipdf="${esc(a.id)}">PDF</button></td></tr>`).join('')}</tbody></table>`:'<div class="hint">Sin atenciones finalizadas.</div>'}
+async function fichaPdf(id){let a=S.at.get(id);if(!a||a._lite){try{flash('fiMsg','s','Abriendo…');const x=await gs('atPorId',TK,id);S.at.set(id,{...x,_arch:true});a=S.at.get(id);$('fiMsg').innerHTML=''}catch(e){flash('fiMsg','e',e.message||'No se pudo abrir.');return}}verPdfAt(id,'ficha')}
+$('bFiClose').onclick=()=>{$('ovFicha').classList.add('hide');FICHA=null};
+$('bFiHist').onclick=()=>{if(FICHA)pdfHistorial(FICHA.dni,'fiMsg')};
+$('bFiAt').onclick=()=>{if(!FICHA)return;const d=FICHA.dni;$('ovFicha').classList.add('hide');limpiar();$('pDni').value=d;$('pDni').oninput();location.hash='atencion'};
+$('bFiEmp').onclick=()=>{if(!FICHA)return;const d=FICHA.dni;$('ovFicha').classList.add('hide');location.hash='emp';setTimeout(()=>{$('pDni').value=d;$('pDni').oninput()},350)};
+$('bFiEd').onclick=()=>{if(!FICHA)return;const p=FICHA;$('fiTel').value=p.tel||'';$('fiFun').value=p.funcion||'';$('fiEmpr').value=p.empresa||'';$('fiOs').value=p.os||'';$('fiArt').value=p.art||'';$('fiEdit').classList.toggle('hide')};
+$('bFiGuardar').onclick=async()=>{if(!FICHA)return;const p={...FICHA,tel:$('fiTel').value.trim(),funcion:$('fiFun').value.trim().toUpperCase(),empresa:$('fiEmpr').value.trim().toUpperCase(),os:$('fiOs').value.trim(),art:$('fiArt').value.trim(),act:Date.now()};
+  try{await put('pac',p);FICHA=p;flash('fiMsg','s','Datos guardados.');$('fiEdit').classList.add('hide');abrirFicha(p.dni);renderPacientes()}catch(e){flash('fiMsg','e','No se pudo guardar.')}};
+/* ===== 4.38: QR de la credencial del gimnasio ===== */
+const gymCodDe=t=>{t=String(t||'').trim();const m=t.match(/[?&]id=([^&#\s]+)/i)||t.match(/\b(GYM-[A-Z0-9]+)\b/i);return m?decodeURIComponent(m[1]).trim().toUpperCase():''};
+async function gymPorCod(cod){if(!GYM.l)await gyCargar();return (GYM.l||[]).find(o=>String(o.codigo||'').toUpperCase()===cod)||null}
+const gymEstTxt=o=>`${o.nombre} · ${o.codigo||''} · ${o.estado==='Autorizado'?'autorizado':o.estado==='Apto vencido'?'apto vencido':'no autorizado'}${o.vence?(o.estado==='Apto vencido'?' el ':' hasta ')+fmtF(o.vence):''}`;
+async function gylScanOk(raw){try{admBeep()}catch(e){}const t=String(raw||'').trim();let o=null,cod=gymCodDe(t);
+  try{if(cod)o=await gymPorCod(cod);else{const dn=dniParse(t),d=dn?dn.dni:t.replace(/\D/g,'');if(d.length>=7){if(!GYM.l)await gyCargar();o=(GYM.l||[]).find(x=>x.dni===d)||null;if(!o){flash('gyMsg','w',`El DNI ${d} no está en el Registro Gimnasio.`);return}}}}catch(e){flash('gyMsg','e',e.message||'No se pudo leer la planilla del gimnasio.');return}
+  if(!o){flash('gyMsg','e',cod?`El código ${cod} no está en el Registro Gimnasio.`:'No se reconoció el código. Escriba el nombre o el DNI.');return}
+  $('gyQ').value=o.dni;GYF='';renderGym();const med=ME&&ME.rol==='med',ok=o.estado==='Autorizado',cl=ok?'s':o.estado==='Apto vencido'?'w':'e';
+  $('gyMsg').innerHTML=`<div class="msg ${cl}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span><b>${esc(o.nombre)}</b> · ${esc(o.codigo||'')} · DNI ${esc(o.dni)} · ${esc(o.empresa||'')}<br>${ok?'Autorizado':'<b>'+esc(o.estado)+'</b>'}${o.vence?(o.estado==='Apto vencido'?' el ':' hasta ')+fmtF(o.vence):''}${!ok&&o.estado==='Apto vencido'?' · necesita renovar':''}</span>${med&&!ok?`<button class="btn p" type="button" data-gyren="${esc(o.dni)}">Renovar</button>`:''}</div>`}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-gyren]');if(r){const o=(GYM.l||[]).find(x=>x.dni===r.dataset.gyren);if(o)abrirGym(o)}});
+$('bGyLScan').onclick=()=>scanAbrir('gyl');
 function route(){
   {const hv=location.hash.slice(1);if(ARCH&&hv!==ARCH.v)archClear();setTimeout(()=>{archBars();if(hv==="config"&&ME&&ME.rol==="adm")archCargar()},0)}
   if(vmode==='consulta'&&location.hash.slice(1)!=='consulta')guardarBorrador();
@@ -4414,7 +4483,7 @@ function renderAll(){
   if(!$('v-registros').classList.contains('hide'))renderRegistros();if(!$('v-total').classList.contains('hide'))renderTotal();if(!$('v-pedido').classList.contains('hide'))renderPedido();if(!$('v-estad').classList.contains('hide'))renderEstad(true);if(!$('v-config').classList.contains('hide')){renderMig();if(me.owner){renderDest();renderGrupos();renderPedList();renderTpl();renderPatCfg();if(!LGMIN)renderLogoCfg()}}if(!$('ovPedReg').classList.contains('hide'))renderPedReg();if(!$('v-stock').classList.contains('hide'))renderStock();
   renderGuardBtn();
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAt();['ovMail','ovPedReg','ovPedEnv','ovStIt','ovStF','ovStR','ovLug','ovPl','ovPlM','ovImp','ovGym','ovAdj','ovAdjV','ovAdjR','ovPla'].forEach(k=>$(k).classList.add('hide'));if(!$('ovPdfV').classList.contains('hide'))cerrarPv()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAt();['ovMail','ovPedReg','ovPedEnv','ovStIt','ovStF','ovStR','ovLug','ovPl','ovPlM','ovImp','ovGym','ovAdj','ovAdjV','ovAdjR','ovPla','ovFicha'].forEach(k=>$(k).classList.add('hide'));if(!$('ovPdfV').classList.contains('hide'))cerrarPv()}});
 $('rDesde').value=hoy().slice(0,8)+'01';$('rHasta').value=hoy();$('xDesde').value=hoy();$('xHasta').value=hoy();
 limpiar();renderMedSel();renderMeds();renderAll();route();initStore();window.__DATUM_OK=true;setTimeout(()=>loadPdf().catch(()=>{}),2500);
 }
