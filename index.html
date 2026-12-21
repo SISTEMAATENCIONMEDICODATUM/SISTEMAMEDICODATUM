@@ -1167,7 +1167,7 @@ main{padding:22px 0 60px}
       <div class="lgeq" id="lgEq"></div><div class="lgnota" id="lgNota"></div>
       <button class="btn p lgbtn" id="lgGo" type="button">Ir al sistema</button></div>
     <div id="lgMsg"></div>
-    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.39</p>
+    <p id="lgVer" style="margin:14px 0 0;color:#9aabad;font-size:11px">Versión 4.41</p>
   </div></div>
 </div>
 <style>
@@ -1525,7 +1525,7 @@ $('lgGo').onclick=entrar;
 $('svTX').onclick=cerrarAviso;$('svTGo').onclick=()=>{cerrarAviso();location.hash='espera'};
 $('bSalir').onclick=async()=>{const bs=$('bSalir');if(COLA.length&&bs.dataset.c!=='1'){bs.dataset.c='1';setTimeout(()=>bs.dataset.c='',9000);colaAviso(`Hay ${COLA.length} registro${COLA.length>1?'s':''} sin enviar. Conéctese para que se envíen antes de salir. Si sale igual, se descartan: toque «Salir» otra vez para confirmar.`,'err');return}if(COLA.length){COLA=[];colaGuardar();colaUI()}bs.dataset.c='';const t=TK;S.at=new Map();S.pac=new Map();REV=0;showLogin();renderAll();try{await gs('salir',t)}catch(e){}};
 async function initStore(){
-  loadLocal();try{$('cgLogo').src=$('logoTop').src}catch(e){}setTimeout(ocultarCarga,20000);try{$('lgLogo').src=SIGUS_LOGIN;$('lgLogo2').src=SIGUS_LOGIN;$('lgVer2').textContent=$('lgVer').textContent.split(' ·')[0]}catch(e){}
+  loadLocal();try{$('cgLogo').src=$('logoTop').src}catch(e){}setTimeout(ocultarCarga,20000);try{$('lgLogo').src=SIGUS_LOGIN;$('lgLogo2').src=SIGUS_LOGIN;$('lgVer2').textContent='Versión '+VER_CLI}catch(e){}
   setInterval(()=>{if(TK&&ME&&!document.hidden)sync(false)},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ME){if(!chkInact())sync(false)}});
   setInterval(chkInact,20000);
   if(!TK){setSt('');showLogin();return}
